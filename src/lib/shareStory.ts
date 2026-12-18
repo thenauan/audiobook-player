@@ -4,6 +4,8 @@
 // abaixo o ícone e o nome do app. Na versão "trecho", as frases aparecem em destaque entre aspas e a
 // capa, o título e o autor ficam menores, numa linha discreta.
 
+import { LOGO_H, LOGO_PATH, LOGO_W } from '../components/AppLogo';
+
 const W = 1080;
 const H = 1920;
 const FONT = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -220,7 +222,7 @@ async function drawAppBrand(ctx: CanvasRenderingContext2D, centerX: number, y: n
   // Como no app: ícone com 0,72 da altura da letra, colado no texto e com a base na linha das letras
   const fontSize = 64;
   const logoH = fontSize * 0.72;
-  const logoW = logoH;
+  const logoW = logoH * (LOGO_W / LOGO_H);
   const gap = fontSize * 0.05;
   // Mesma letra arredondada do nome no app
   const brandFont = `900 ${fontSize}px 'Player Brand', ${FONT}`;
@@ -229,14 +231,13 @@ async function drawAppBrand(ctx: CanvasRenderingContext2D, centerX: number, y: n
   const wText = ctx.measureText('Player').width;
   const baseline = y + logoH / 2;
   let x = centerX - (logoW + gap + wText) / 2;
-  // Glifo do ícone (livro aberto com a onda de som), na versão branca ou preta
-  const glyph = await new Promise<HTMLImageElement | null>(resolve => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = `${import.meta.env.BASE_URL}icons/${isDark ? 'logo-white' : 'logo-black'}.png`;
-  });
-  if (glyph) ctx.drawImage(glyph, x, baseline - logoH, logoW, logoH);
+  // Símbolo do app (marcador com ondas sonoras), o mesmo do título, na cor do tema
+  ctx.save();
+  ctx.translate(x, baseline - logoH);
+  ctx.scale(logoH / LOGO_H, logoH / LOGO_H);
+  ctx.fillStyle = color;
+  ctx.fill(new Path2D(LOGO_PATH), 'evenodd');
+  ctx.restore();
   x += logoW + gap;
   ctx.fillStyle = color;
   ctx.textBaseline = 'alphabetic';

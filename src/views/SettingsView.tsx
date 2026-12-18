@@ -25,6 +25,7 @@ import {
 } from '../i18n/translations';
 import { SPRING } from '../lib/motion';
 import { ACCENT_COLORS } from '../lib/accentColors';
+import { CelularSetting } from '../components/CelularSetting';
 
 
 export function SettingToggle({
@@ -836,6 +837,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="max-md:hidden md:contents">{actionControls_settings_lib_folder()}</div>
               <ChevronRight size={16} className="md:hidden text-[var(--text-muted)] shrink-0 rtl:rotate-180" />
             </div>
+
+            {/* Celular pelo Wi-Fi: baixar e enviar audiobooks entre o computador e o celular */}
+            {IS_INSTALLED_APP && <CelularSetting t={t} showToast={showToast} />}
 
             {/* 2. Detectar novos arquivos */}
             <div onClick={handleSettingRowClick} className={`${IS_INSTALLED_APP ? 'max-md:hidden [@media(pointer:coarse)]:hidden' : 'hidden'} settings-list-row py-3 sm:py-3.5 px-4 sm:px-5 rounded-[32px] bg-card/60 backdrop-blur-xl transition-colors hover:bg-[var(--hover-fill)] flex flex-row items-center justify-between gap-4`}>

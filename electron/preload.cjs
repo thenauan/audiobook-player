@@ -19,4 +19,15 @@ contextBridge.exposeInMainWorld('electron', {
   getPathForFile: (file) => { try { return webUtils.getPathForFile(file) || ''; } catch { return ''; } },
   closeApp: () => ipcRenderer.invoke('close-app'),
   getSystemInfo: () => ipcRenderer.invoke('get-system-info'),
+  // Celular pelo Wi-Fi
+  celularSituacao: () => ipcRenderer.invoke('celular-situacao'),
+  celularLigar: (ligado) => ipcRenderer.invoke('celular-ligar', Boolean(ligado)),
+  celularNovoToken: () => ipcRenderer.invoke('celular-novo-token'),
+  celularLivros: (lista) => ipcRenderer.invoke('celular-livros', lista),
+  celularImportado: (caminho) => ipcRenderer.invoke('celular-importado', caminho),
+  onCelularRecebido: (cb) => {
+    const fn = (_e, dados) => cb(dados);
+    ipcRenderer.on('celular-recebido', fn);
+    return () => ipcRenderer.removeListener('celular-recebido', fn);
+  },
 });

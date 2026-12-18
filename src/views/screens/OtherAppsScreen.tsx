@@ -17,12 +17,21 @@ export function OtherAppsScreen() {
         {[
           {
             id: 'audiobook-generator',
-            title: t('other_app_ebook_converter'),
+            title: 'BookStudio',
             author: 'thenauan',
-            url: 'https://github.com/thenauan/audiobook-generator',
+            url: 'https://github.com/thenauan/book-studio/releases/latest',
             iconSrc: `${import.meta.env.BASE_URL}icons/audiobook-generator.png`,
             whatItDoes: t('other_app_ebook_converter_what'),
             howItWorks: t('other_app_ebook_converter_how'),
+          },
+          {
+            id: 'video-studio',
+            title: 'VideoStudio',
+            author: 'thenauan',
+            url: 'https://github.com/thenauan/video-studio/releases/latest',
+            iconSrc: `${import.meta.env.BASE_URL}icons/video-studio.png`,
+            whatItDoes: t('other_app_video_studio_what'),
+            howItWorks: t('other_app_video_studio_how'),
           },
         ].map((app) => (
           <OtherAppCard

@@ -1,0 +1,53 @@
+:root {
+  --fundo: #f2f2f7; --cartao: #ffffff; --texto: #1c1c1e; --suave: #6e6e73; --linha: rgba(60, 60, 67, .12);
+  --azul: #0066cc; --azul-fundo: rgba(0, 102, 204, .1); --verde: #248a3d; --vermelho: #d70015;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fundo: #000; --cartao: #1c1c1e; --texto: #f5f5f7; --suave: #98989d; --linha: rgba(84, 84, 88, .45);
+    --azul: #0a84ff; --azul-fundo: rgba(10, 132, 255, .16); --verde: #30d158; --vermelho: #ff453a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.topo { max-width: 640px; margin: 8px auto 20px; display: flex; align-items: center; gap: 12px; }
+.logo { width: 48px; height: 48px; border-radius: 12px; }
+.logo.grande { width: 80px; height: 80px; border-radius: 20px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 18px; margin: 0; }
+.sub { color: var(--suave); font-size: 14px; margin: 4px 0 0; }
+.cartao { background: var(--cartao); border-radius: 22px; padding: 18px; }
+.linha-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.botao { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border-radius: 999px; border: 0; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+  background: var(--azul-fundo); color: var(--azul); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.botao { gap: 6px; }
+.icone { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Botão principal: transparente, com brilho na borda (nenhum botão tem fundo sólido) */
+.botao.principal { background: var(--azul-fundo); color: var(--azul); margin-top: 14px; width: 100%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--azul) 45%, transparent), 0 0 18px -6px var(--azul); }
+.botao:active { opacity: .7; }
+.busca { width: 100%; margin-top: 12px; min-height: 40px; border-radius: 12px; border: 0; padding: 0 12px;
+  background: var(--fundo); color: var(--texto); font: inherit; font-size: 16px; }
+.livros, .envios { list-style: none; margin: 8px 0 0; padding: 0; }
+.livro { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linha); }
+.livro:first-child { border-top: 0; }
+.capa { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; flex: none; background: var(--azul-fundo);
+  display: flex; align-items: center; justify-content: center; color: var(--azul); font-weight: 700; font-size: 20px; }
+.info { flex: 1; min-width: 0; }
+.titulo { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detalhe { color: var(--suave); font-size: 13px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.envio { padding: 10px 0; border-top: 1px solid var(--linha); font-size: 14px; }
+.envio:first-child { border-top: 0; margin-top: 6px; }
+.envio .detalhe { white-space: normal; }
+.barra { height: 6px; border-radius: 3px; background: var(--linha); margin-top: 8px; overflow: hidden; }
+.barra > i { display: block; height: 100%; width: 0; background: var(--azul); transition: width .2s; }
+.ok { color: var(--verde); }
+.falhou { color: var(--vermelho); }
+.aviso { color: var(--suave); font-size: 14px; text-align: center; padding: 16px 0 4px; margin: 0; }
+.dica { color: var(--suave); font-size: 13px; line-height: 1.45; margin: 0 6px; }
+.sem-acesso { text-align: center; align-items: center; padding-top: 12vh; }
+.sem-acesso p { color: var(--suave); line-height: 1.5; margin: 0; max-width: 420px; }
+@media (prefers-reduced-motion: reduce) { .barra > i { transition: none; } }

@@ -17,7 +17,7 @@ import { getItemDetails, downloadAudiobook, titleMatches, authorMatches, type On
 import { IS_INSTALLED_APP } from '../../lib/desktopBridge';
 import { GeneratorGlyph } from '../../components/GeneratorGlyph';
 
-const GENERATOR_URL = 'https://github.com/thenauan/audiobook-generator/releases/latest';
+const GENERATOR_URL = 'https://github.com/thenauan/book-studio/releases/latest';
 const formatSize = (bytes: number) => bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`;
 const formatRuntime = (rt?: string) => {
   if (!rt) return '';

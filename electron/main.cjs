@@ -7,6 +7,8 @@ const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 
 const DIST = path.join(__dirname, '..', 'dist');
+const { criarCelular } = require('./celular.cjs');
+let celular = null;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
@@ -33,7 +35,8 @@ function createWindow() {
     backgroundColor: '#04070f',
     title: 'Audiobook Player',
     // Ícone arredondado na janela e na barra de tarefas (o de dist vai junto com o app instalado; build/ só existe no código)
-    icon: [path.join(__dirname, '..', 'dist', 'icons', 'app-icon-512.png'), path.join(__dirname, '..', 'build', 'icon.png')].find((f) => fs.existsSync(f)),
+    // No Windows, o .ico: tem um desenho para cada tamanho (o PNG grande reduzido pelo Windows fica borrado)
+    icon: [path.join(__dirname, '..', 'dist', 'icons', process.platform === 'win32' ? 'app-icon.ico' : 'app-icon-512.png'), path.join(__dirname, '..', 'build', 'icon.png')].find((f) => fs.existsSync(f)),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -149,6 +152,11 @@ app.whenReady().then(() => {
       return false;
     }
   });
+
+  // Celular pelo Wi-Fi (Ajustes › Biblioteca)
+  celular = criarCelular({ app, getWindow: () => BrowserWindow.getAllWindows()[0] });
+  celular.registrar(ipcMain);
+  celular.ligarSeEstavaLigado();
 
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
   createWindow();

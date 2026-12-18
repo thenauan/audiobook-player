@@ -136,6 +136,7 @@ import { useEditorForms } from './app/useEditorForms';
 import { useLibraryStore } from './app/useLibraryStore';
 import { useLibraryViews } from './app/useLibraryViews';
 import { usePlaybackEngine } from './app/usePlaybackEngine';
+import { useCelularLink } from './lib/celularLink';
 
 export const getSpeedIcon = (s: number) => {
   if (s < 1) return <Turtle size={14} className="shrink-0" />;
@@ -2013,6 +2014,14 @@ export default function App() {
     }
   };
   processAudioFilesRef.current = (files: File[]) => { void processAudioFiles(files); };
+  // Celular pelo Wi-Fi: a lista de livros vai para o servidor do computador e o que chega do celular entra aqui
+  useCelularLink({
+    books,
+    pronto: isLibraryDataHydrated,
+    importar: (files) => processAudioFilesRef.current(files),
+    avisar: (msg) => showToast(msg), // showToast é declarado mais abaixo; só é chamado depois
+    textoRecebido: (nome) => t('phone_received', { name: nome }),
+  });
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {

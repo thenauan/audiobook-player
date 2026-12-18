@@ -1,7 +1,7 @@
 // Extraído do App.tsx (conteúdo sem alterações)
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Search, ChevronLeft, Trash2, CheckCircle2, ExternalLink, Download, Globe, Languages, Calendar, ShoppingBag } from 'lucide-react';
+import { X, Search, ChevronLeft, Trash2, CheckCircle2, Download, Globe, Languages, Calendar, ShoppingBag } from 'lucide-react';
 import { storeLinks, type OnlineItem } from '../../lib/onlineCatalog';
 import { getLanguageDisplayName } from '../../i18n/translations';
 import { 
@@ -1147,13 +1147,13 @@ export function OtherAppCard({
                 {!showDetails ? (
                   <PagedMenu className="flex flex-col p-2">
                     <MenuOptionItem
-                      icon={<ExternalLink size={14} />}
+                      icon={<FaGithub size={14} />}
                       onClick={() => {
                         onOpenUrl(app.url);
                         handleClose();
                       }}
                     >
-                      <span>{t('go_to_app')}</span>
+                      <span>{t('download_on_github')}</span>
                     </MenuOptionItem>
                     <MenuOptionItem
                       immediate
@@ -1265,9 +1265,9 @@ export function OtherAppCard({
               onOpenUrl(app.url);
             }}
             className="w-13 h-13 rounded-full bg-white/20 hover:bg-[var(--hover-fill)] backdrop-blur-2xl shadow-2xl flex items-center justify-center text-white hover:text-white transition-all pointer-events-auto cursor-pointer"
-            title={t('go_to_app')}
+            title={t('download_on_github')}
           >
-            <ExternalLink size={24} className="transition-colors" />
+            <Download size={24} className="transition-colors" />
           </motion.button>
         </div>
       </div>
