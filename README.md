@@ -35,6 +35,16 @@ Abra https://thenauan.github.io/audiobook-player/ e:
 - **iPhone/iPad (Safari)**: Compartilhar → *Adicionar à Tela de Início*.
 - **Android (Chrome)**: menu ⋮ → *Instalar app*.
 
+## 👨‍👩‍👧 A família
+
+| App | O que faz |
+|---|---|
+| 📚 [BookStudio](https://github.com/thenauan/book-studio) | Audiobooks, tradução de e-books e texto sincronizado, com interface |
+| ⌨️ [BookStudio Terminal Version](https://github.com/thenauan/BookStudio-Terminal-Version) | As mesmas ferramentas de livros no terminal |
+| 🎬 [VideoStudio](https://github.com/thenauan/video-studio) | Baixe, converta, corte e legende vídeos, com interface |
+| ⌨️ [VideoStudio Terminal Version](https://github.com/thenauan/VideoStudio-Terminal-Version) | As mesmas ferramentas de vídeo no terminal |
+| 🎧 **Audiobook Player** | Este app |
+
 ## 🛠️ Desenvolvimento
 
 Requer [Node.js](https://nodejs.org/) 20 ou mais recente.
