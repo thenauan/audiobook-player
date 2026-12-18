@@ -10,7 +10,7 @@ export interface DesktopBridge {
   openPath: (target: string) => Promise<string>;
   selectFolder: () => Promise<string>;
   saveAudiobook: (fileName: string, folder: string, data: ArrayBuffer) => Promise<string>;
-  scanLibraryFolder: (folder: string) => Promise<{ folder: string; exists: boolean; files: { name: string; path: string; size: number }[] }>;
+  scanLibraryFolder: (folder: string) => Promise<{ folder: string; exists: boolean; files: { name: string; path: string; size: number; mtime?: number }[] }>;
   readAudioFile: (filePath: string) => Promise<Uint8Array | null>;
   /** Grava o arquivo no lugar (metadados editados). Versões antigas do app instalado não têm */
   writeAudioFile?: (filePath: string, data: ArrayBuffer) => Promise<boolean>;

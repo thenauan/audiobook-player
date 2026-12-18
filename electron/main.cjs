@@ -120,10 +120,12 @@ app.whenReady().then(() => {
       let entries = [];
       try { entries = await fs.promises.readdir(d, { withFileTypes: true }); } catch { return; }
       for (const entry of entries) {
+        // Pastas e arquivos ocultos (".cache_audiobooks" do BookStudio, ".git"...) não são audiobooks
+        if (entry.name.startsWith('.')) continue;
         const full = path.join(d, entry.name);
         if (entry.isDirectory()) await walk(full);
         else if (entry.isFile() && isAudio(entry.name)) {
-          try { out.push({ name: entry.name, path: full, size: (await fs.promises.stat(full)).size }); } catch {}
+          try { const st = await fs.promises.stat(full); out.push({ name: entry.name, path: full, size: st.size, mtime: Math.round(st.mtimeMs) }); } catch {}
         }
       }
     };

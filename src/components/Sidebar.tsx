@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, LayoutGroup } from 'motion/react';
-import { Search, HelpCircle, Settings as SettingsIcon, LayoutList } from 'lucide-react';
+import { Search, HelpCircle, Settings as SettingsIcon, LayoutList, Compass } from 'lucide-react';
+import { useOnlineAvailable } from '../lib/onlineCatalog';
 
 // Início: uma casa sem porta (o contorno do telhado e das paredes), no mesmo traço dos ícones do app
 function Home({ size = 24, className }: { size?: number; className?: string }) {
@@ -64,6 +65,7 @@ export function Sidebar({
   sidebarHighlight,
   t
 }: SidebarProps) {
+  const exploreOn = useOnlineAvailable();
   return (
     <aside 
       className="sidebar-safe fixed left-4 rtl:left-auto rtl:right-4 top-4 bottom-4 w-64 bg-card/95 backdrop-blur-3xl rounded-3xl p-5 pt-6 pb-6 flex flex-col justify-between hidden md:flex z-30 shadow-2xl overflow-hidden overscroll-none select-none"
@@ -105,6 +107,15 @@ export function Sidebar({
             active={currentRoot === 'library' || currentRoot.startsWith('library-')} 
             onClick={() => navigateTo('library')} 
           />
+          {/* Como no BookStudio: sugestões gratuitas e à venda. Só com internet (offline o item some) */}
+          {exploreOn && (
+            <SidebarItem 
+              icon={<Compass size={18} />} 
+              label={t('nav_explore')} 
+              active={currentRoot === 'explore'} 
+              onClick={() => navigateTo('explore')} 
+            />
+          )}
         </div>
       </div>
 
@@ -243,7 +254,7 @@ export function MobileBottomBar(props: MobileBottomBarProps) {
       navigateTo={navigateTo}
       onFocusSearch={onFocusSearch}
       t={t}
-      labels={['nav_home', 'nav_library', 'nav_more', 'nav_search'].map(k => props.t(k)).join('|')}
+      labels={['nav_home', 'nav_library', 'nav_explore', 'nav_more', 'nav_search'].map(k => props.t(k)).join('|')}
     />
   );
 }
@@ -264,9 +275,11 @@ const MobileBottomBarView = React.memo(function MobileBottomBarView({
   const collapsed = collapsedRaw && morphMode;
   const shrunk = collapsedRaw && !morphMode;
 
+  const exploreOn = useOnlineAvailable();
   const tabs = [
     { id: 'home', icon: <Home size={22} />, label: t('nav_home'), active: currentRoot === 'home' || currentRoot.startsWith('home-') || activeScreenId.startsWith('home-') },
     { id: 'library', icon: <RiBookOpenLine size={22} />, label: t('nav_library'), active: currentRoot === 'library' || currentRoot.startsWith('library-') },
+    ...(exploreOn ? [{ id: 'explore', icon: <Compass size={22} />, label: t('nav_explore'), active: currentRoot === 'explore' }] : []),
     { id: 'more', icon: <LayoutList size={22} />, label: t('nav_more'), active: MOBILE_MORE_ROOTS.includes(currentRoot) },
     { id: 'search', icon: <Search size={22} />, label: t('nav_search'), active: currentRoot === 'search' },
   ];
@@ -416,8 +429,8 @@ const MobileBottomBarView = React.memo(function MobileBottomBarView({
               onPointerMove={onTabsPointerMove}
               onPointerUp={onTabsPointerUp}
               onPointerCancel={onTabsPointerCancel}
-              className="absolute left-0 top-0 grid grid-cols-4 items-center touch-none select-none pointer-events-auto"
-              style={{ width: split && !hasMini ? '100%' : barWidth, height: size, padding: PAD }}
+              className="absolute left-0 top-0 grid items-center touch-none select-none pointer-events-auto"
+              style={{ width: split && !hasMini ? '100%' : barWidth, height: size, padding: PAD, gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
             >
               {tabs.map((tab, i) => {
                 const isSearchHolding = tab.id === 'search' && reopening && activeTab.id !== 'search';
