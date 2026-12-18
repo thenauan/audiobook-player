@@ -106,9 +106,10 @@ import { OtherAppsScreen } from './views/screens/OtherAppsScreen';
 import { MoreScreen } from './views/screens/MoreScreen';
 import { AppInfoScreen } from './views/screens/AppInfoScreen';
 import { OnlineItemScreen } from './views/screens/OnlineItemScreen';
+import { ExploreScreen, ExploreFilterButton } from './views/screens/ExploreScreen';
 import { OnlineListScreen } from './views/screens/OnlineListScreen';
 import { OnlineFilterButton } from './components/OnlineFilters';
-import { authorMatches, onlineData, findMetadataProposal } from './lib/onlineCatalog';
+import { authorMatches, onlineData, findMetadataProposal, useOnlineAvailable } from './lib/onlineCatalog';
 import { useMetadataProposal, confirmApplyMetadata, useAuthorProposal, confirmApplyAuthorData } from './components/MetadataProposal';
 import { Wand2 } from 'lucide-react';
 import { BookInfoScreen } from './views/screens/BookInfoScreen';
@@ -2237,8 +2238,20 @@ export default function App() {
     (isTouch ? fileInputRef.current : (folderInputRef.current || fileInputRef.current))?.click();
   };
 
-  const handleSyncLibraryNow = async (targetFolder?: string, silentIfEmpty = false) => {
+  // A verificação automática (ao abrir ou ao escolher a pasta) lembra os arquivos que já viu: um arquivo que não virou
+  // audiobook, ou que a pessoa apagou da biblioteca, não é lido de novo a cada abertura. "Sincronizar agora" lê tudo
+  const SYNC_SEEN_KEY = 'app_sync_seen_v1';
+  const syncSeenKey = (item: { path: string; size: number; mtime?: number }) => `${item.path}|${item.size}|${item.mtime || 0}`;
+  const readSyncSeen = (): Set<string> => {
+    try { const v = JSON.parse(localStorage.getItem(SYNC_SEEN_KEY) || '[]'); return new Set(Array.isArray(v) ? v : []); } catch { return new Set(); }
+  };
+  const writeSyncSeen = (seen: Set<string>) => {
+    try { localStorage.setItem(SYNC_SEEN_KEY, JSON.stringify([...seen].slice(-5000))); } catch { /* sem espaço: só relê na próxima */ }
+  };
+
+  const handleSyncLibraryNow = async (targetFolder?: string, silentIfEmpty = false, automatic = silentIfEmpty) => {
     if (isSyncingLibrary) return;
+    const seen = readSyncSeen();
     setIsSyncingLibrary(true);
     const folder = targetFolder || libraryFolder;
     try {
@@ -2249,6 +2262,7 @@ export default function App() {
           const newEntries = data.files.filter((item: any) => {
             const nameLower = extractNormalizedFileName(item.name);
             const stemLower = normalizeBookCompareStr(item.name.replace(/\.[^/.]+$/, ''));
+            if (automatic && seen.has(syncSeenKey(item))) return false;
             return !booksRef.current.some(b => {
               const existingFile = extractNormalizedFileName(b.fileName || b.filePath);
               return (
@@ -2260,25 +2274,36 @@ export default function App() {
 
           if (newEntries.length > 0) {
             showToast(`Sincronizando: ${newEntries.length} novo(s) audiobook(s) encontrado(s)...`);
-            const loadedFiles: File[] = [];
+            // Lê e importa aos poucos (até ~400 MB por vez): ler tudo antes de importar enchia a memória e travava o app
+            const LOTE_MAX = 400 * 1024 * 1024;
+            let lote: File[] = [];
+            let loteBytes = 0;
+            let loteKeys: string[] = [];
+            let imported = false;
+            const importarLote = async () => {
+              if (lote.length > 0) { await processAudioFiles(lote, silentIfEmpty); imported = true; }
+              loteKeys.forEach(k => seen.add(k));
+              writeSyncSeen(seen);
+              lote = []; loteBytes = 0; loteKeys = [];
+            };
             for (const item of newEntries) {
+              loteKeys.push(syncSeenKey(item));
               try {
                 const bytes = await desktop.readAudioFile(item.path);
                 if (bytes) {
                   const blob = new Blob([bytes as BlobPart]);
                   const ext = item.name.substring(item.name.lastIndexOf('.')).toLowerCase();
                   const mimeType = ext === '.mp3' ? 'audio/mpeg' : ext === '.m4b' || ext === '.m4a' || ext === '.mp4' ? 'audio/mp4' : ext === '.ogg' ? 'audio/ogg' : ext === '.wav' ? 'audio/wav' : ext === '.flac' ? 'audio/flac' : 'audio/*';
-                  const file = new File([blob], item.name, { type: mimeType });
-                  loadedFiles.push(file);
+                  lote.push(new File([blob], item.name, { type: mimeType }));
+                  loteBytes += blob.size;
                 }
               } catch (err) {
                 console.warn('Erro ao carregar arquivo de áudio:', item.name, err);
               }
+              if (loteBytes >= LOTE_MAX) await importarLote();
             }
-            if (loadedFiles.length > 0) {
-              await processAudioFiles(loadedFiles, silentIfEmpty);
-              return;
-            }
+            await importarLote();
+            if (imported) return;
           } else if (!silentIfEmpty) {
             showToast(`Biblioteca sincronizada com "${folder}". Nenhum novo audiobook encontrado.`);
           }
@@ -2300,14 +2325,17 @@ export default function App() {
     }
   };
 
+  // Só depois de a biblioteca carregar do armazenamento: antes disso ela parece vazia e todo arquivo da pasta
+  // pareceria novo (o app relia e reimportava tudo a cada abertura)
   const hasRunStartupSyncRef = useRef<boolean>(false);
   useEffect(() => {
-    if (hasRunStartupSyncRef.current) return;
+    if (!isLibraryDataHydrated || hasRunStartupSyncRef.current) return;
     hasRunStartupSyncRef.current = true;
     if (detectNewFiles === 'startup' || (detectNewFiles === 'folder-select' && checkOnStartup)) {
       handleSyncLibraryNow(libraryFolder, true);
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLibraryDataHydrated]);
 
   const handleSelectLibraryFolder = () => {
     handleSelectFolder(async (newPath) => {
@@ -2652,7 +2680,7 @@ export default function App() {
     if (screenId === 'book-detail' && data) {
       setSelectedBook(data);
     }
-    const rootScreens = ['home', 'search', 'library', 'history', 'other-apps', 'settings', 'help', 'more'];
+    const rootScreens = ['home', 'search', 'library', 'explore', 'history', 'other-apps', 'settings', 'help', 'more'];
     // Mobile: a partir de "Outros", Outros apps / Ajuda / Configurações abrem como submenus (com voltar)
     const openedFromMore = activeScreen.id === 'more' && ['other-apps', 'settings', 'help'].includes(screenId);
     // Abrir pela capa/foto já tem a expansão própria: a tela só aparece (sem deslizar por cima)
@@ -2695,6 +2723,11 @@ export default function App() {
 
   // Detalhes de outro app no celular: abrem como submenu em tela cheia
   const navigateToRef = useRef(navigateTo);
+  // Explorar só existe com internet: se a conexão cai (ou os dados da internet são desligados) com ele aberto, volta ao Início
+  const exploreAvailable = useOnlineAvailable();
+  useEffect(() => {
+    if (!exploreAvailable && currentRoot === 'explore') navigateToRef.current('home');
+  }, [exploreAvailable, currentRoot]);
   navigateToRef.current = navigateTo;
   const openMobileSheetRef = useRef<(sheet: any) => void>(() => {});
   useEffect(() => {
@@ -4562,6 +4595,7 @@ export default function App() {
     if (id === 'search') return t('nav_search');
     if (id === 'more') return t('nav_more');
     if (id === 'library') return t('nav_library');
+    if (id === 'explore') return t('nav_explore');
     if (id === 'other-apps') return t('nav_other_apps');
     if (id === 'history') return t('history');
 
@@ -5811,7 +5845,7 @@ export default function App() {
           <div data-app-header="true" className="px-4 md:px-8 pt-[var(--app-header-top)] pb-5 flex items-center justify-between w-full bg-transparent pointer-events-none relative">
             <div className="flex items-center gap-4 pointer-events-auto shrink-0 z-10">
               <AnimatePresence mode="wait">
-                {historyStack.length > 0 && (!['home', 'library', 'other-apps', 'settings', 'help', 'search', 'more'].includes(activeScreen.id) || historyStack[0]?.id === 'more') && (
+                {historyStack.length > 0 && (!['home', 'library', 'explore', 'other-apps', 'settings', 'help', 'search', 'more'].includes(activeScreen.id) || historyStack[0]?.id === 'more') && (
                   <motion.button 
                     key={`back-button-${getScreenKey(activeScreen)}`}
                     data-instant="true"
@@ -5841,6 +5875,7 @@ export default function App() {
                         const prev = historyStack[historyStack.length - 1];
                         const id = prev.id;
                         if (id === 'home') return t('nav_home');
+                        if (id === 'explore') return t('nav_explore');
                         if (id === 'more') return t('nav_more');
                         if (id === 'home-continuar-ouvindo') return t('section_continue_listening');
                         if (id === 'home-ouvidos-recentemente') return t('section_recently_listened');
@@ -6186,6 +6221,7 @@ export default function App() {
             )}>
               {/* Lista de sugestões da internet: filtros */}
               {activeScreen.id === 'online-list' && activeScreen.data && !isMobile && <OnlineFilterButton items={activeScreen.data.items} />}
+              {activeScreen.id === 'explore' && !isMobile && <ExploreFilterButton />}
               {/* Botão de Encerrar Modo de Desenvolvedor no cabeçalho em todas as telas e menus */}
               <AnimatePresence>
                 {isDevModeActive && (
@@ -7590,6 +7626,7 @@ export default function App() {
           {/* Sugestão da internet (audiobook da LibriVox ou ebook do Project Gutenberg) */}
           {activeScreen.id === 'online-item' && activeScreen.data && <OnlineItemScreen key={`online-item-${activeScreen.data.id}`} />}
           {activeScreen.id === 'online-list' && activeScreen.data && <OnlineListScreen key={`online-list-${activeScreen.data.title}`} />}
+          {activeScreen.id === 'explore' && <ExploreScreen key="explore" />}
           {activeScreen.id === 'author-titles' && activeScreen.data && <AuthorTitlesScreen key={`author-titles-${activeScreen.data.id}`} />}
 
           {/* SCREEN: SETTINGS (LAZY-LOADED) */}

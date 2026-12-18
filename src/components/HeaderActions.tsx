@@ -6,6 +6,7 @@ import { useAppScope } from '../app/AppScope';
 import { ImportRingIcon, useImportTitle } from './library/ImportProgress';
 import { useMetadataProposal, useAuthorProposal, metadataMenuConfirm, authorMenuConfirm } from './MetadataProposal';
 import { OnlineFilterButton } from './OnlineFilters';
+import { ExploreFilterButton } from '../views/screens/ExploreScreen';
 import { Wand2 } from 'lucide-react';
 
 export function HeaderActions() {
@@ -32,6 +33,7 @@ export function HeaderActions() {
   const proposalAuthor = id === 'author-detail' ? (activeScreen.data || null) : null;
   const authorProposal = useAuthorProposal(proposalAuthor);
   if (id === 'online-list' && activeScreen.data?.items) return <OnlineFilterButton items={activeScreen.data.items} mobile />;
+  if (id === 'explore') return <ExploreFilterButton mobile />;
   if (id === 'book-detail') {
     const target = activeScreen.data || selectedBook;
     if (!target) return null;
