@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Audiobook Player</title>
+<link rel="icon" href="/icone.png">
+<link rel="apple-touch-icon" href="/icone.png">
+<link rel="stylesheet" href="/pagina.css">
+</head>
+<body>
+<header class="topo">
+  <img src="/icone.png" alt="" class="logo">
+  <div>
+    <h1>Audiobook Player</h1>
+    <p id="pc" class="sub"></p>
+  </div>
+</header>
+
+<main>
+  <section class="cartao">
+    <h2 data-t="enviar_titulo"></h2>
+    <p class="sub" data-t="enviar_sub"></p>
+    <label class="botao principal">
+      <input id="escolher" type="file" accept="audio/*,.m4b,.m4a,.mp3,.flac,.ogg,.opus,.wav,.aac" multiple hidden>
+      <span data-t="enviar_botao"></span>
+    </label>
+    <ul id="envios" class="envios"></ul>
+  </section>
+
+  <section class="cartao">
+    <div class="linha-titulo">
+      <h2 data-t="baixar_titulo"></h2>
+      <span id="contagem" class="sub"></span>
+    </div>
+    <p class="sub" data-t="baixar_sub"></p>
+    <input id="busca" class="busca" type="search" autocomplete="off">
+    <ul id="livros" class="livros"></ul>
+    <p id="vazio" class="aviso" hidden></p>
+  </section>
+
+  <p id="dica" class="dica"></p>
+</main>
+<script src="/pagina.js"></script>
+</body>
+</html>

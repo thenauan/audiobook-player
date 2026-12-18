@@ -18,6 +18,30 @@ export interface DesktopBridge {
   closeApp: () => Promise<void>;
   /** Versões antigas do app instalado não têm */
   getSystemInfo?: () => Promise<{ cores: number; cpuModel: string; ramGB: number }>;
+  /** Celular pelo Wi-Fi (versões antigas do app instalado não têm) */
+  celularSituacao?: () => Promise<CelularSituacao>;
+  celularLigar?: (ligado: boolean) => Promise<CelularSituacao>;
+  celularNovoToken?: () => Promise<CelularSituacao>;
+  celularLivros?: (lista: CelularLivro[]) => Promise<boolean>;
+  celularImportado?: (caminho: string) => Promise<boolean>;
+  onCelularRecebido?: (cb: (dados: { caminho: string; nome: string }) => void) => () => void;
+}
+
+export interface CelularSituacao {
+  ligado: boolean;
+  erro: string;
+  porta: number;
+  nomePc: string;
+  enderecos: { ip: string; nome: string; url: string }[];
+  ultimoAcesso: number;
+}
+
+export interface CelularLivro {
+  id: string;
+  titulo: string;
+  autor: string;
+  caminho: string;
+  capa?: string;
 }
 
 export const desktop: DesktopBridge | undefined =
