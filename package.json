@@ -135,11 +135,11 @@
       "provider": "github",
       "owner": "thenauan",
       "repo": "audiobook-player",
-      "releaseType": "release",
-      "publishAutoUpdate": false
+      "releaseType": "release"
     }
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "qrcode": "^1.5.4"
   }
 }

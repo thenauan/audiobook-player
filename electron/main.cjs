@@ -8,6 +8,7 @@ const { pathToFileURL } = require('node:url');
 
 const DIST = path.join(__dirname, '..', 'dist');
 const { criarCelular } = require('./celular.cjs');
+const { criarAtualizacao } = require('./atualizacao.cjs');
 let celular = null;
 
 protocol.registerSchemesAsPrivileged([
@@ -159,6 +160,11 @@ app.whenReady().then(() => {
   celular = criarCelular({ app, getWindow: () => BrowserWindow.getAllWindows()[0] });
   celular.registrar(ipcMain);
   celular.ligarSeEstavaLigado();
+
+  // Atualização automática (Releases do GitHub)
+  const atualizacao = criarAtualizacao({ app, shell, net, getWindow: () => BrowserWindow.getAllWindows()[0], repo: 'thenauan/audiobook-player' });
+  atualizacao.registrar(ipcMain);
+  atualizacao.iniciar();
 
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
   createWindow();

@@ -25,6 +25,16 @@ contextBridge.exposeInMainWorld('electron', {
   celularNovoToken: () => ipcRenderer.invoke('celular-novo-token'),
   celularLivros: (lista) => ipcRenderer.invoke('celular-livros', lista),
   celularImportado: (caminho) => ipcRenderer.invoke('celular-importado', caminho),
+  // Atualização automática do app instalado
+  atualizacaoSituacao: () => ipcRenderer.invoke('atualizacao-situacao'),
+  atualizacaoBaixar: () => ipcRenderer.invoke('atualizacao-baixar'),
+  atualizacaoReiniciar: () => ipcRenderer.invoke('atualizacao-reiniciar'),
+  atualizacaoPagina: () => ipcRenderer.invoke('atualizacao-pagina'),
+  onAtualizacao: (cb) => {
+    const fn = (_e, dados) => cb(dados);
+    ipcRenderer.on('atualizacao', fn);
+    return () => ipcRenderer.removeListener('atualizacao', fn);
+  },
   onCelularRecebido: (cb) => {
     const fn = (_e, dados) => cb(dados);
     ipcRenderer.on('celular-recebido', fn);

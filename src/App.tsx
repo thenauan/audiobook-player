@@ -38,6 +38,7 @@ import { MobileConfirmCard } from './components/popups/MobileConfirm';
 import { installTapBounce } from './components/tapBounce';
 import { getSystemInfo } from './lib/liteMode';
 import { WhatsNewScreen, OPEN_WHATS_NEW_EVENT } from './components/WhatsNewScreen';
+import { UpdatePrompt } from './components/UpdatePrompt';
 import { visibleChapters } from './audio/chapterPrefs';
 import { diag } from './audio/playbackDiag';
 import { splitAuthorNames, bookHasAuthor, getBookAuthorNames, renameAuthorInField } from './lib/authorUtils';
@@ -7767,6 +7768,8 @@ export default function App() {
       {/* TELA CHEIA DE BOAS-VINDAS E AJUSTES INICIAIS (1ª ABERTURA DO APP) */}
         {/* Novidades da versão: uma vez, depois de o app ser atualizado */}
         {!showOnboarding && <WhatsNewScreen language={resolvedLanguage} t={t} />}
+        {/* Versão nova do app instalado: baixar e instalar ao reiniciar */}
+        {!showOnboarding && IS_INSTALLED_APP && <UpdatePrompt t={t} />}
       <AnimatePresence>
         {showOnboarding && (
           <motion.div
