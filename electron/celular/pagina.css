@@ -536,17 +536,14 @@ body.com-pagina-livro .topo-desfoque { z-index: 92; }
 .sinopse { margin: 0; font-size: 14px; line-height: 1.625; white-space: pre-line; color: color-mix(in srgb, var(--texto) 90%, transparent);
   display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .sinopse.aberta { -webkit-line-clamp: unset; display: block; }
-/* Informações: o grupo das telas do Player (vidro, cantos de 32 px) com uma linha por dado */
-.livro-info-lista { margin: 0; padding: 6px; border-radius: 32px; display: flex; flex-direction: column; gap: 2px;
-  background: rgb(255 255 255 / 0.19); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
-@media (prefers-color-scheme: dark) { .livro-info-lista { background: rgb(28 28 32 / 0.26); } }
-.info-linha { min-height: 52px; display: flex; align-items: center; gap: 14px; padding: 8px 12px; }
-.info-icone { width: 40px; height: 40px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
-  background: rgba(var(--azul-rgb), 0.1); color: var(--azul); }
-.info-icone .icone { width: 17px; height: 17px; }
+/* Informações: duas colunas com rótulo e valor; cada item com o ícone do pop-up do Player, na cor de destaque */
+.livro-info-lista { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.info-linha { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.info-icone { flex: none; display: flex; color: var(--azul); padding-top: 1px; }
+.info-icone .icone { width: 16px; height: 16px; }
 .info-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.info-texto dt { font-size: 12px; color: var(--suave); }
-.info-texto dd { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.info-texto dt { font-size: 12px; font-weight: 500; color: var(--suave); }
+.info-texto dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .capitulos { list-style: none; margin: 0 calc(-1 * var(--margem)); padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .capitulos li { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 18px; }
 .cap-num { width: 24px; flex: none; text-align: center; font-size: 12px; color: var(--suave); }
