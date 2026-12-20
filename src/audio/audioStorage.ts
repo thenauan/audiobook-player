@@ -60,17 +60,45 @@ async function removeEntry(db: IDBDatabase, bookId: string, extraParts = 0) {
   await runTx(db, 'readwrite', store => { store.delete(bookId); partKeys(bookId, n).forEach(k => store.delete(k)); });
 }
 
+// Motivo da última falha ao guardar (nome do erro do navegador), para o diagnóstico
+let lastStoreError = '';
+export const getLastStoreError = () => lastStoreError;
+const errName = (err: unknown) => err instanceof Error || (err && typeof err === 'object' && 'name' in err) ? `${(err as Error).name}: ${(err as Error).message}` : String(err);
+
+// Pede ao navegador para não apagar os dados do app quando faltar espaço (uma vez; sem pedir permissão na tela)
+let persistAsked = false;
+function askPersist() {
+  if (persistAsked) return;
+  persistAsked = true;
+  try { void navigator.storage?.persist?.(); } catch { /* sem suporte */ }
+}
+
+// Grava um pedaço; se o navegador recusar o arquivo escolhido (o Safari às vezes não consegue lê-lo na hora de
+// guardar, e alguns navegadores falham com o arquivo ainda ligado ao disco), copia os bytes para a memória e tenta
+// de novo com essa cópia
+async function putBlob(db: IDBDatabase, key: string, blob: Blob, before?: (store: IDBObjectStore) => void) {
+  try {
+    await runTx(db, 'readwrite', store => { before?.(store); store.put(blob, key); });
+  } catch (err) {
+    console.warn('Could not save the file as is, trying a copy in memory:', err);
+    const copy = new Blob([await blob.arrayBuffer()], { type: blob.type });
+    await runTx(db, 'readwrite', store => { before?.(store); store.put(copy, key); });
+  }
+}
+
 // Devolve se o áudio ficou guardado (antes a falha era silenciosa: o livro aparecia na biblioteca sem áudio no aparelho)
 export async function storeAudioBlob(bookId: string, blob: Blob | File): Promise<boolean> {
+  askPersist();
   try {
     const db = await openAudioDB();
     const current = await readKey(db, bookId).catch(() => null);
-    await runTx(db, 'readwrite', store => {
+    await putBlob(db, bookId, blob, store => {
       if (isChunkIndex(current)) partKeys(bookId, current.__chunks).forEach(k => store.delete(k));
-      store.put(blob, bookId);
     });
+    lastStoreError = '';
     return true;
   } catch (err) {
+    lastStoreError = errName(err);
     console.warn('Could not save audio blob to IndexedDB:', err);
     return false;
   }
@@ -100,15 +128,16 @@ export async function storeAudioBlobChunked(
     if (ok) onProgress?.(1);
     return ok;
   }
+  askPersist();
   let db: IDBDatabase;
-  try { db = await openAudioDB(); } catch (err) { console.warn('Could not save audio blob to IndexedDB:', err); return false; }
+  try { db = await openAudioDB(); } catch (err) { lastStoreError = errName(err); console.warn('Could not save audio blob to IndexedDB:', err); return false; }
   const n = Math.ceil(file.size / CHUNK);
   try {
     await removeEntry(db, bookId);
     for (let i = 0; i < n; i++) {
       if (isCanceled?.()) throw new ImportCanceledError();
       const part = file.slice(i * CHUNK, Math.min(file.size, (i + 1) * CHUNK), file.type);
-      await runTx(db, 'readwrite', store => { store.put(part, `${bookId}${PART}${i}`); });
+      await putBlob(db, `${bookId}${PART}${i}`, part);
       onProgress?.((i + 1) / n);
     }
     if (isCanceled?.()) throw new ImportCanceledError();

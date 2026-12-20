@@ -8,6 +8,7 @@ import { useMetadataProposal, useAuthorProposal, metadataMenuConfirm, authorMenu
 import { OnlineFilterButton } from './OnlineFilters';
 import { ExploreFilterButton } from '../views/screens/ExploreScreen';
 import { Wand2 } from 'lucide-react';
+import { UpdateMobileHeaderActions } from './UpdateHeaderButtons';
 
 export function HeaderActions() {
   const { activeScreen, books, cleanupDeletedBooks, closeAllPopups, collections, favoriteAuthorIds, favoriteBookIds, fileInputRef, goBack, handleAddToQueue, handleDeleteCollection, handleExitDevMode, handleResetSettings, handleStartCreateCollection, handleStartEditAuthor, handleStartEditBook, handleStartEditCurrentCollection, isDevModeActive, navigateTo, openMobileSheet, openShareImage, openShareLyrics, renderSortOptions, selectedBook, setBooks, setIsSelectionMode, setSelectedCollectionIds, showToast, t, toggleFavoriteAuthor, toggleFavoriteBook } = useAppScope();
@@ -34,6 +35,7 @@ export function HeaderActions() {
   const authorProposal = useAuthorProposal(proposalAuthor);
   if (id === 'online-list' && activeScreen.data?.items) return <OnlineFilterButton items={activeScreen.data.items} mobile />;
   if (id === 'explore') return <ExploreFilterButton mobile />;
+  if (id === 'update-info') return <UpdateMobileHeaderActions t={t} goBack={goBack} />;
   if (id === 'book-detail') {
     const target = activeScreen.data || selectedBook;
     if (!target) return null;

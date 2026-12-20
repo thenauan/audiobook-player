@@ -24,10 +24,13 @@ contextBridge.exposeInMainWorld('electron', {
   celularLigar: (ligado) => ipcRenderer.invoke('celular-ligar', Boolean(ligado)),
   celularNovoToken: () => ipcRenderer.invoke('celular-novo-token'),
   celularLivros: (lista) => ipcRenderer.invoke('celular-livros', lista),
+  celularIdioma: (idioma) => ipcRenderer.invoke('celular-idioma', idioma),
   celularImportado: (caminho) => ipcRenderer.invoke('celular-importado', caminho),
   // Atualização automática do app instalado
   atualizacaoSituacao: () => ipcRenderer.invoke('atualizacao-situacao'),
-  atualizacaoBaixar: () => ipcRenderer.invoke('atualizacao-baixar'),
+  atualizacaoBaixar: (opcoes) => ipcRenderer.invoke('atualizacao-baixar', opcoes || null),
+  atualizacaoVerificar: () => ipcRenderer.invoke('atualizacao-verificar'),
+  atualizacaoPreferencias: (novas) => ipcRenderer.invoke('atualizacao-preferencias', novas || null),
   atualizacaoReiniciar: () => ipcRenderer.invoke('atualizacao-reiniciar'),
   atualizacaoPagina: () => ipcRenderer.invoke('atualizacao-pagina'),
   onAtualizacao: (cb) => {
@@ -35,6 +38,12 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.on('atualizacao', fn);
     return () => ipcRenderer.removeListener('atualizacao', fn);
   },
+  onCelularDetalhes: (cb) => {
+    const fn = (_e, dados) => cb(dados);
+    ipcRenderer.on('celular-detalhes', fn);
+    return () => ipcRenderer.removeListener('celular-detalhes', fn);
+  },
+  celularDetalhesResposta: (pedido, dados) => ipcRenderer.invoke('celular-detalhes-resposta', pedido, dados),
   onCelularRecebido: (cb) => {
     const fn = (_e, dados) => cb(dados);
     ipcRenderer.on('celular-recebido', fn);

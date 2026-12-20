@@ -129,9 +129,15 @@ function criarCelular({ app, getWindow }) {
     res.end(corpo);
   }
   const json = (res, status, dados) => enviar(res, status, JSON.stringify(dados), 'application/json; charset=utf-8');
+  let idiomaApp = '';
+  // Pedidos de detalhes de um livro à janela: número -> responder(dados)
+  const pedidos = new Map();
+  let ultimoPedido = 0;
   function arquivoPagina(res, nome, tipo, extra = {}, status = 200) {
     fs.readFile(path.join(pastaPagina, nome), (err, dados) => {
       if (err) return enviar(res, 500, 'erro', 'text/plain; charset=utf-8');
+      // Páginas: no idioma escolhido no Player do computador (a página usa o do celular só se não souber)
+      if (nome.endsWith('.html') && idiomaApp) dados = Buffer.from(String(dados).replace('<html lang="pt">', `<html lang="${idiomaApp}" data-idioma-app="1">`));
       enviar(res, status, dados, tipo, extra);
     });
   }
@@ -146,7 +152,9 @@ function criarCelular({ app, getWindow }) {
   }
 
   // ----- Rotas -----
-  function entregarArquivo(req, res, livro) {
+  // Como terminou o último download de cada livro: a página pergunta, para oferecer de novo os que foram cancelados
+  const downloads = new Map(); // id -> { estado: 'baixando' | 'ok' | 'cancelado', ativos }
+  function entregarArquivo(req, res, livro, id) {
     let info;
     try { info = fs.statSync(livro.caminho); } catch { return json(res, 404, { erro: 'sumiu' }); }
     if (!info.isFile()) return json(res, 404, { erro: 'sumiu' });
@@ -172,7 +180,18 @@ function criarCelular({ app, getWindow }) {
     if (req.method === 'HEAD') return res.end();
     const fluxo = fs.createReadStream(livro.caminho, { start: inicio, end: fim });
     fluxo.on('error', () => res.destroy());
-    res.on('close', () => fluxo.destroy());
+    const d = downloads.get(id) || { estado: 'baixando', ativos: 0, vez: 0 };
+    if (d.ativos === 0) d.vez++; // um download novo (as partes de um mesmo download contam uma vez só)
+    d.estado = 'baixando'; d.ativos++;
+    downloads.set(id, d);
+    res.on('close', () => {
+      fluxo.destroy();
+      d.ativos--;
+      // Chegou ao fim do arquivo: baixado. Parou antes (o celular cancelou ou a rede caiu): cancelado, se não houver
+      // outro pedido do mesmo arquivo ainda em andamento (alguns navegadores baixam em partes)
+      if (res.writableFinished && fim === total - 1) d.estado = 'ok';
+      else if (d.ativos <= 0 && d.estado !== 'ok') d.estado = 'cancelado';
+    });
     fluxo.pipe(res);
   }
 
@@ -245,6 +264,7 @@ function criarCelular({ app, getWindow }) {
 
     // Arquivos visuais da página (sem dados): liberados para a página "escaneie de novo" aparecer bonita
     if (metodo === 'GET' && rota === '/pagina.css') return arquivoPagina(res, 'pagina.css', 'text/css; charset=utf-8');
+    if (metodo === 'GET' && rota === '/marca.woff2') return arquivoPagina(res, 'marca.woff2', 'font/woff2', { 'Cache-Control': 'max-age=86400' });
     if (metodo === 'GET' && rota === '/icone.png') {
       const icone = path.join(__dirname, '..', 'dist', 'icons', 'app-icon-180.png');
       return fs.readFile(icone, (err, dados) => err ? json(res, 404, {}) : enviar(res, 200, dados, 'image/png'));
@@ -260,15 +280,34 @@ function criarCelular({ app, getWindow }) {
 
     if (metodo === 'GET' && rota === '/') return arquivoPagina(res, 'pagina.html', 'text/html; charset=utf-8');
     if (metodo === 'GET' && rota === '/pagina.js') return arquivoPagina(res, 'pagina.js', 'text/javascript; charset=utf-8');
+    if (metodo === 'GET' && rota === '/metadados.js') return arquivoPagina(res, 'metadados.js', 'text/javascript; charset=utf-8');
 
+    if (metodo === 'GET' && rota === '/api/downloads') {
+      const estados = {};
+      for (const [id, d] of downloads) estados[id] = { estado: d.estado, vez: d.vez };
+      return json(res, 200, estados);
+    }
     if (metodo === 'GET' && rota === '/api/livros') {
       const lista = [];
       for (const [id, l] of livros) {
         let tamanho = 0;
         try { const s = fs.statSync(l.caminho); if (!s.isFile()) continue; tamanho = s.size; } catch { continue; }
-        lista.push({ id, titulo: l.titulo, autor: l.autor, tamanho, formato: path.extname(l.caminho).slice(1).toUpperCase(), capa: Boolean(l.capa) });
+        lista.push({ id, titulo: l.titulo, autor: l.autor, tamanho, formato: path.extname(l.caminho).slice(1).toUpperCase(), capa: Boolean(l.capa), genero: l.genero, idioma: l.idioma, adicionado: l.adicionado, duracao: l.duracao });
       }
       return json(res, 200, { pc: os.hostname(), livros: lista });
+    }
+
+    // Página do audiobook: sinopse, ano, narrador, capítulos e uma capa maior, pedidos à janela do app na hora
+    const det = /^\/api\/livro\/([\w.-]+)$/.exec(rota);
+    if (metodo === 'GET' && det) {
+      if (!livros.has(det[1])) return json(res, 404, { erro: 'livro' });
+      const win = getWindow();
+      if (!win || win.isDestroyed()) return json(res, 503, { erro: 'app' });
+      const pedido = ++ultimoPedido;
+      const tempo = setTimeout(() => { if (pedidos.delete(pedido)) json(res, 504, { erro: 'app' }); }, 8000);
+      pedidos.set(pedido, (dados) => { clearTimeout(tempo); json(res, dados ? 200 : 404, dados || { erro: 'livro' }); });
+      win.webContents.send('celular-detalhes', { pedido, id: det[1] });
+      return;
     }
 
     const capa = /^\/api\/capa\/([\w.-]+)$/.exec(rota);
@@ -283,7 +322,7 @@ function criarCelular({ app, getWindow }) {
     if ((metodo === 'GET' || metodo === 'HEAD') && arq) {
       const l = livros.get(arq[1]);
       if (!l) return json(res, 404, { erro: 'livro' });
-      return entregarArquivo(req, res, l);
+      return entregarArquivo(req, res, l, arq[1]);
     }
 
     if (metodo === 'POST' && rota === '/api/enviar') return receberArquivo(req, res);
@@ -339,6 +378,12 @@ function criarCelular({ app, getWindow }) {
       return situacao();
     });
     // A janela manda a lista de livros com arquivo no computador (e uma capa pequena) sempre que a biblioteca muda
+    // Idioma do app (o mesmo da interface do Player), para a página do celular falar a mesma língua
+    ipcMain.handle('celular-idioma', (_e, idioma) => {
+      const v = String(idioma || '').slice(0, 2).toLowerCase();
+      idiomaApp = ['pt', 'en', 'es', 'ru', 'ar'].includes(v) ? v : '';
+      return true;
+    });
     ipcMain.handle('celular-livros', (_e, lista) => {
       const nova = new Map();
       for (const l of Array.isArray(lista) ? lista : []) {
@@ -347,9 +392,21 @@ function criarCelular({ app, getWindow }) {
         if (!/^[\w.-]{1,120}$/.test(id) || !path.isAbsolute(caminho)) continue;
         if (!AUDIO_EXTS.has(path.extname(caminho).toLowerCase())) continue;
         const capa = typeof l.capa === 'string' && l.capa.length < 400_000 ? l.capa : '';
-        nova.set(id, { titulo: String(l.titulo || '').slice(0, 300), autor: String(l.autor || '').slice(0, 300), caminho, capa });
+        nova.set(id, { titulo: String(l.titulo || '').slice(0, 300), autor: String(l.autor || '').slice(0, 300), caminho, capa, genero: String(l.genero || '').slice(0, 80), idioma: String(l.idioma || '').slice(0, 60), adicionado: Number(l.adicionado) || 0, duracao: Math.max(0, Number(l.duracao) || 0) });
       }
       livros = nova;
+      return true;
+    });
+    // A janela responde um pedido de detalhes (só texto e uma imagem em data URL, com limites)
+    ipcMain.handle('celular-detalhes-resposta', (_e, pedido, dados) => {
+      const responder = pedidos.get(Number(pedido));
+      if (!responder) return false;
+      pedidos.delete(Number(pedido));
+      if (!dados || typeof dados !== 'object') return responder(null), true;
+      const texto = (v, max) => String(v || '').slice(0, max);
+      const caps = Array.isArray(dados.capitulos) ? dados.capitulos.slice(0, 3000).map((c) => ({ t: texto(c?.t, 300), d: Math.max(0, Number(c?.d) || 0) })) : [];
+      const capa = typeof dados.capa === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(dados.capa) && dados.capa.length < 1_500_000 ? dados.capa : '';
+      responder({ sinopse: texto(dados.sinopse, 6000), ano: texto(dados.ano, 12), narrador: texto(dados.narrador, 200), genero: texto(dados.genero, 120), explicito: Boolean(dados.explicito), duracao: texto(dados.duracao, 40), capitulos: caps, capa });
       return true;
     });
     // A janela já importou o arquivo recebido: apaga a cópia temporária

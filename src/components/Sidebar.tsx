@@ -254,7 +254,7 @@ export function MobileBottomBar(props: MobileBottomBarProps) {
       navigateTo={navigateTo}
       onFocusSearch={onFocusSearch}
       t={t}
-      labels={['nav_home', 'nav_library', 'nav_explore', 'nav_more', 'nav_search'].map(k => props.t(k)).join('|')}
+      labels={['nav_home', 'nav_explore', 'nav_library', 'nav_more', 'nav_search'].map(k => props.t(k)).join('|')}
     />
   );
 }
@@ -278,8 +278,9 @@ const MobileBottomBarView = React.memo(function MobileBottomBarView({
   const exploreOn = useOnlineAvailable();
   const tabs = [
     { id: 'home', icon: <Home size={22} />, label: t('nav_home'), active: currentRoot === 'home' || currentRoot.startsWith('home-') || activeScreenId.startsWith('home-') },
-    { id: 'library', icon: <RiBookOpenLine size={22} />, label: t('nav_library'), active: currentRoot === 'library' || currentRoot.startsWith('library-') },
+    // Ordem da barra: Início, Explorar, Biblioteca, Mais e Pesquisar
     ...(exploreOn ? [{ id: 'explore', icon: <Compass size={22} />, label: t('nav_explore'), active: currentRoot === 'explore' }] : []),
+    { id: 'library', icon: <RiBookOpenLine size={22} />, label: t('nav_library'), active: currentRoot === 'library' || currentRoot.startsWith('library-') },
     { id: 'more', icon: <LayoutList size={22} />, label: t('nav_more'), active: MOBILE_MORE_ROOTS.includes(currentRoot) },
     { id: 'search', icon: <Search size={22} />, label: t('nav_search'), active: currentRoot === 'search' },
   ];

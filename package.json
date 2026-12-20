@@ -1,11 +1,12 @@
 {
   "name": "audiobook-player",
   "private": true,
-  "version": "1.0.36",
+  "version": "1.0.37",
   "description": "Reprodutor de audiobooks moderno (web/PWA) com transcrição sincronizada, coleções, fila, marcações e interface no estilo Apple para computador, celular e tablet.",
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "celular:metadados": "esbuild electron/celular/fonte/metadados.ts --bundle --minify --format=iife --target=es2019 --outfile=electron/celular/metadados.js",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
@@ -61,6 +62,7 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
+      "!electron/celular/fonte/**",
       "package.json"
     ],
     "extraMetadata": {
