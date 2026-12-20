@@ -25,6 +25,21 @@ export interface DesktopBridge {
   celularLivros?: (lista: CelularLivro[]) => Promise<boolean>;
   celularImportado?: (caminho: string) => Promise<boolean>;
   onCelularRecebido?: (cb: (dados: { caminho: string; nome: string }) => void) => () => void;
+  /** Atualização automática (versões antigas do app instalado não têm) */
+  atualizacaoSituacao?: () => Promise<AtualizacaoSituacao>;
+  atualizacaoBaixar?: () => Promise<AtualizacaoSituacao>;
+  atualizacaoReiniciar?: () => Promise<boolean>;
+  atualizacaoPagina?: () => Promise<void>;
+  onAtualizacao?: (cb: (dados: AtualizacaoSituacao) => void) => () => void;
+}
+
+export interface AtualizacaoSituacao {
+  estado: 'nenhuma' | 'disponivel' | 'baixando' | 'pronta' | 'erro';
+  versao: string;
+  progresso: number;
+  /** macOS (app sem assinatura): só abre a página do Release para baixar */
+  manual: boolean;
+  url: string;
 }
 
 export interface CelularSituacao {
