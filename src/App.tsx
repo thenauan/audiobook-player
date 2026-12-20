@@ -17,7 +17,7 @@ import { parseAudioMetadata } from './audio/audioMetadata';
 import { parseSynchronizedTextFile } from './audio/transcripts';
 import { getGenericBookCover, getAuthorAvatar, getEffectiveAuthorAvatar, getGenericCoverColor, getGenericAuthorColor, getBookHighlightTheme, hexToHsl, hslToHex } from './lib/coverArt';
 import { findActiveTranscriptIndex } from './audio/playbackTiming';
-import { storeAudioBlobChunked, storeAudioBlob, ImportCanceledError, getAudioBlob, deleteAudioBlob, getAllAudioBlobKeys } from './audio/audioStorage';
+import { storeAudioBlobChunked, storeAudioBlob, ImportCanceledError, getAudioBlob, deleteAudioBlob, getAllAudioBlobKeys, getLastStoreError } from './audio/audioStorage';
 import { writeAudioTags, canWriteTags, type TagValues } from './audio/tagWriter';
 import { importStore, visibleImports } from './lib/importProgress';
 import { ImportCancelAllButton, ImportCancelAllConfirm, ImportList } from './components/library/ImportProgress';
@@ -38,7 +38,6 @@ import { MobileConfirmCard } from './components/popups/MobileConfirm';
 import { installTapBounce } from './components/tapBounce';
 import { getSystemInfo } from './lib/liteMode';
 import { WhatsNewScreen, OPEN_WHATS_NEW_EVENT } from './components/WhatsNewScreen';
-import { UpdatePrompt } from './components/UpdatePrompt';
 import { visibleChapters } from './audio/chapterPrefs';
 import { diag } from './audio/playbackDiag';
 import { splitAuthorNames, bookHasAuthor, getBookAuthorNames, renameAuthorInField } from './lib/authorUtils';
@@ -106,6 +105,9 @@ import { AppScopeContext, type AppScope } from './app/AppScope';
 import { OtherAppsScreen } from './views/screens/OtherAppsScreen';
 import { MoreScreen } from './views/screens/MoreScreen';
 import { AppInfoScreen } from './views/screens/AppInfoScreen';
+import { UpdateInfoScreen } from './views/screens/UpdateInfoScreen';
+import { UpdateHeaderButtons, UpdateHeaderButton, UpdateMobileHeaderButton } from './components/UpdateHeaderButtons';
+import { OPEN_UPDATE_INFO_EVENT } from './lib/appUpdates';
 import { OnlineItemScreen } from './views/screens/OnlineItemScreen';
 import { ExploreScreen, ExploreFilterButton } from './views/screens/ExploreScreen';
 import { OnlineListScreen } from './views/screens/OnlineListScreen';
@@ -1909,7 +1911,7 @@ export default function App() {
         }
         // Sem o áudio guardado no aparelho, o livro não tocaria depois de fechar o app: avisa e não adiciona
         if (!stored && !desktop?.saveAudiobook) {
-          diag('audio-nao-guardado', { arquivo: file.name, tamanho: file.size });
+          diag('audio-nao-guardado', { arquivo: file.name, tamanho: file.size, tipo: file.type, erro: getLastStoreError() });
           dropCanceled();
           importStore.remove(importId);
           failedTitles.push(meta.title || file.name);
@@ -2023,6 +2025,7 @@ export default function App() {
     importar: (files) => processAudioFilesRef.current(files),
     avisar: (msg) => showToast(msg), // showToast é declarado mais abaixo; só é chamado depois
     textoRecebido: (nome) => t('phone_received', { name: nome }),
+    idioma: resolvedLanguage,
   });
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -2332,6 +2335,8 @@ export default function App() {
   useEffect(() => {
     if (!isLibraryDataHydrated || hasRunStartupSyncRef.current) return;
     hasRunStartupSyncRef.current = true;
+    // A pasta da biblioteca só existe no app do computador (no site não há o que verificar)
+    if (!desktop?.scanLibraryFolder) return;
     if (detectNewFiles === 'startup' || (detectNewFiles === 'folder-select' && checkOnStartup)) {
       handleSyncLibraryNow(libraryFolder, true);
     }
@@ -2767,10 +2772,14 @@ export default function App() {
     // Audiobook baixado de uma sugestão (LibriVox): entra na biblioteca como qualquer arquivo adicionado
     const onImportFiles = (e: Event) => { const files = (e as CustomEvent).detail as File[]; if (files?.length) processAudioFilesRef.current(files); };
     window.addEventListener('open-app-info', onOpenAppInfo);
+    // Atualização do app instalado: o botão do cabeçalho abre a tela com as novidades
+    const onOpenUpdateInfo = () => { if (activeScreenRef.current?.id !== 'update-info') navigateToRef.current('update-info'); };
+    window.addEventListener(OPEN_UPDATE_INFO_EVENT, onOpenUpdateInfo);
     window.addEventListener('open-online-item', onOpenOnlineItem);
     window.addEventListener('import-audio-files', onImportFiles);
     return () => {
       window.removeEventListener('open-app-info', onOpenAppInfo);
+      window.removeEventListener(OPEN_UPDATE_INFO_EVENT, onOpenUpdateInfo);
       window.removeEventListener('open-online-item', onOpenOnlineItem);
       window.removeEventListener('open-online-list', onOpenOnlineList);
       window.removeEventListener('open-online-author', onOpenOnlineAuthor);
@@ -4567,6 +4576,10 @@ export default function App() {
   ];
 
   // Muda quando o conjunto de botões do cabeçalho muda (tela, seleção, edição): dispara o fade de troca
+  // Botão de versão nova do app instalado: só nas telas de menus e submenus, nunca durante uma ação
+  // (selecionar, editar, criar coleção, escolher a opção de um ajuste) nem na própria tela da atualização
+  const showUpdateButton = IS_INSTALLED_APP && !isSelectionMode && !isEditingBook && !isEditingAuthor
+    && !['create-collection', 'edit-collection', 'settings-option', 'settings-action', 'update-info'].includes(activeScreen.id);
   const headerActionsKey = `${getScreenKey(activeScreen)}|${isSelectionMode ? 's' : ''}|${isEditingBook ? 'eb' : ''}|${isEditingAuthor ? 'ea' : ''}`;
   const renderMobileHeaderActions = () => <HeaderActions />;
 
@@ -4677,6 +4690,8 @@ export default function App() {
     if (id.startsWith('settings')) return t('settings_title');
     if (id === 'book-info') return t('more_details');
     if (id === 'app-info') return activeScreen.data?.title || t('details');
+    if (id === 'update-info') return t('settings_updates');
+    if (id === 'settings-atualizacoes') return t('settings_updates');
     if (id === 'online-item' || id === 'online-list' || id === 'author-titles') return activeScreen.data?.title || t('details');
     if (id === 'help') return t('nav_help');
     if (id === 'help-theme') {
@@ -5947,6 +5962,8 @@ export default function App() {
                         if (id.startsWith('settings')) return t('settings_title');
                         if (id === 'book-info') return t('more_details');
                         if (id === 'app-info') return prev.data?.title || t('details');
+                        if (id === 'update-info') return t('settings_updates');
+                        if (id === 'settings-atualizacoes') return t('settings_updates');
                         if (id === 'online-item' || id === 'online-list' || id === 'author-titles') return prev.data?.title || t('details');
                         if (id === 'help-theme') {
                           const themeId = typeof prev.data === 'object' ? prev.data?.id : prev.data;
@@ -6194,6 +6211,8 @@ export default function App() {
             {/* Mobile: no máximo dois botões (ação rápida + três pontinhos) */}
             {isMobile && (
               <div className="md:hidden flex items-center pointer-events-auto shrink-0 z-40">
+                {/* Versão nova do app instalado: à esquerda dos botões da tela, nas telas de menus */}
+                {showUpdateButton && <UpdateMobileHeaderButton t={t} />}
                 <AnimatePresence mode="wait" initial={false}>
                   {!isSelectionMode && !isEditingBook && !isEditingAuthor && activeScreen.id !== 'create-collection' && activeScreen.id !== 'edit-collection' && (
                     <motion.div
@@ -6223,6 +6242,8 @@ export default function App() {
               {/* Lista de sugestões da internet: filtros */}
               {activeScreen.id === 'online-list' && activeScreen.data && !isMobile && <OnlineFilterButton items={activeScreen.data.items} />}
               {activeScreen.id === 'explore' && !isMobile && <ExploreFilterButton />}
+              {/* Versão nova do app instalado: botão nas telas de menus, à esquerda dos botões da tela (abre um pop-up) */}
+              {showUpdateButton && !isMobile && <UpdateHeaderButton t={t} />}
               {/* Botão de Encerrar Modo de Desenvolvedor no cabeçalho em todas as telas e menus */}
               <AnimatePresence>
                 {isDevModeActive && (
@@ -7426,6 +7447,9 @@ export default function App() {
                         </>
                       )}
   
+                      {/* ATUALIZAÇÃO: Atualizar agora & Atualizar depois */}
+                      {activeScreen.id === 'update-info' && !isMobile && <UpdateHeaderButtons t={t} goBack={goBack} />}
+
                       {/* AJUSTES: Restaurar ajustes & Fechar o App */}
                       {activeScreen.id.startsWith('settings') && (
                         <div className="flex items-center gap-2.5">
@@ -7624,6 +7648,9 @@ export default function App() {
 
           {activeScreen.id === 'app-info' && activeScreen.data && <AppInfoScreen key={"app-info"} />}
 
+          {/* Atualização do app instalado: novidades, avisos e Atualizar agora / depois no cabeçalho */}
+          {activeScreen.id === 'update-info' && <UpdateInfoScreen key={"update-info"} />}
+
           {/* Sugestão da internet (audiobook da LibriVox ou ebook do Project Gutenberg) */}
           {activeScreen.id === 'online-item' && activeScreen.data && <OnlineItemScreen key={`online-item-${activeScreen.data.id}`} />}
           {activeScreen.id === 'online-list' && activeScreen.data && <OnlineListScreen key={`online-list-${activeScreen.data.title}`} />}
@@ -7768,8 +7795,6 @@ export default function App() {
       {/* TELA CHEIA DE BOAS-VINDAS E AJUSTES INICIAIS (1ª ABERTURA DO APP) */}
         {/* Novidades da versão: uma vez, depois de o app ser atualizado */}
         {!showOnboarding && <WhatsNewScreen language={resolvedLanguage} t={t} />}
-        {/* Versão nova do app instalado: baixar e instalar ao reiniciar */}
-        {!showOnboarding && IS_INSTALLED_APP && <UpdatePrompt t={t} />}
       <AnimatePresence>
         {showOnboarding && (
           <motion.div

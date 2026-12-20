@@ -1,53 +1,537 @@
+/* Página do celular: o mesmo visual do Player no celular (mesmas cores, vidro, sombras, tamanhos e molas do
+   src/index.css e src/lib/motion.ts). Nenhum botão tem borda nem cor sólida. */
 :root {
-  --fundo: #f2f2f7; --cartao: #ffffff; --texto: #1c1c1e; --suave: #6e6e73; --linha: rgba(60, 60, 67, .12);
-  --azul: #0066cc; --azul-fundo: rgba(0, 102, 204, .1); --verde: #248a3d; --vermelho: #d70015;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fundo: #ffffff;
+  --texto: #000000;
+  --suave: rgb(60 60 67 / 60%);
+  --vidro: rgba(255, 255, 255, 0.24);          /* bg-card/75 */
+  --card-75: rgba(255, 255, 255, 0.24); --card-55: rgb(255 255 255 / 0.3); --card-85: rgb(255 255 255 / 0.34);        /* bg-card/75 dentro das folhas */
+  --vidro-forte: rgba(255, 255, 255, 0.42);    /* bg-card/95 (folhas) */
+  --hover: rgb(120 120 128 / 0.26);
+  --ios-fill: rgb(118 118 128 / 0.12);
+  --ios-fill-forte: rgb(120 120 128 / 0.2);
+  --sombra: 0 0 36px rgb(0 0 0 / 0.12);        /* shadow-xl */
+  --sombra-capa: 0 0 50px rgb(0 0 0 / 0.12);   /* shadow-2xl */
+  --azul: #0066CC;
+  --azul-rgb: 0, 102, 204;
+  --verde: #248a3d; --vermelho: #d70015;
+  /* Molas do app (CSS linear()) */
+  --mola-snappy: linear(0, 0.106, 0.307, 0.515, 0.687, 0.812, 0.897, 0.95, 0.98, 0.996, 1.003, 1.006, 1.006, 1.005, 1.003, 1.002, 1.001, 1.001, 1);
+  --dur-snappy: 530ms;
+  --mola-press: cubic-bezier(0.22, 1, 0.36, 1);
+  --margem: 16px;
+  /* Luz do Enviar (como a luz do Estúdio): azul claro, azul escuro, preto, azul médio, roxo e lilás */
+  --orb-claro: #7CC4FF; --orb-escuro: #1E3A8A; --orb-preto: rgb(0 0 0 / 0.7); --orb-medio: #3B82F6; --orb-roxo: #8B5CF6; --orb-lilas: #C4B5FD;
+  /* Molas da folha */
+  --mola-sheet: linear(0, 0.095, 0.28, 0.475, 0.642, 0.767, 0.858, 0.919, 0.957, 0.98, 0.992, 0.999, 1.002, 1.003, 1.003, 1.002, 1.002, 1.001, 1);
+  --dur-sheet: 600ms;
+  --mola-morph: linear(0, 0.032, 0.112, 0.221, 0.344, 0.468, 0.586, 0.693, 0.785, 0.862, 0.924, 0.971, 1.005, 1.029, 1.043, 1.051, 1.053, 1.051, 1.047, 1.041, 1.035, 1.028, 1.022, 1.016, 1.011, 1.007, 1.004, 1.002, 1, 0.998, 0.998, 0.997, 1);
+  --dur-morph: 420ms;
+  --mola-settle: linear(0, 0.048, 0.171, 0.339, 0.526, 0.711, 0.876, 1.013, 1.114, 1.181, 1.214, 1.22, 1.205, 1.174, 1.135, 1.094, 1.054, 1.019, 0.99, 0.97, 0.957, 0.952, 0.952, 0.956, 0.964, 0.973, 0.982, 0.99, 0.998, 1.004, 1.008, 1.01, 1.011, 1.01, 1.009, 1.008, 1.006, 1.004, 1.002, 1, 1);
+  --dur-settle: 750ms;
+  --mola-bouncy: linear(0, 0.137, 0.397, 0.653, 0.846, 0.964, 1.024, 1.044, 1.042, 1.032, 1.02, 1.01, 1.003, 1, 0.998, 0.998, 0.998, 0.999, 1);
+  --dur-bouncy: 770ms;
+  --mola-aperto: linear(0, 0.124, 0.314, 0.51, 0.664, 0.776, 0.848, 0.902, 0.937, 0.96, 0.974, 0.983, 0.99, 0.993, 0.996, 0.997, 0.998, 0.999, 0.999, 1, 1);
+  --dur-aperto: 392ms;
+  --mola-volta: linear(0, 0.107, 0.329, 0.573, 0.785, 0.941, 1.038, 1.083, 1.095, 1.085, 1.064, 1.041, 1.02, 1.006, 0.996, 0.992, 0.991, 0.992, 0.994, 0.996, 0.998, 0.999, 1, 1.001, 1.001, 1.001, 1.001, 1, 1);
+  --dur-volta: 557ms;
+  --fade: cubic-bezier(0.2, 0, 0, 1);
+  --cab-topo: max(20px, calc(env(safe-area-inset-top) + 12px));
+  --bg-mica: #ffffff;
+  --selecao-toque: rgb(148 163 184 / 0.25);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "Inter", "Segoe UI", Roboto, sans-serif;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --fundo: #000; --cartao: #1c1c1e; --texto: #f5f5f7; --suave: #98989d; --linha: rgba(84, 84, 88, .45);
-    --azul: #0a84ff; --azul-fundo: rgba(10, 132, 255, .16); --verde: #30d158; --vermelho: #ff453a; }
+  :root {
+    --fundo: #000000; --texto: #ffffff; --suave: rgb(235 235 245 / 72%);
+    /* No fundo preto, o tom dos botões do cabeçalho do app (para aparecerem) */
+    --vidro: rgb(120 120 128 / 0.26);
+    --card-75: rgba(28, 28, 32, 0.32); --card-55: rgb(28 28 32 / 0.3); --card-85: rgb(28 28 32 / 0.4);
+    --vidro-forte: rgba(28, 28, 32, 0.5);
+    --hover: rgb(255 255 255 / 0.18);
+    --ios-fill: rgb(118 118 128 / 0.24);
+    --ios-fill-forte: rgb(120 120 128 / 0.36);
+    --sombra: 0 0 36px rgb(0 0 0 / 0.36);
+    --sombra-capa: 0 0 50px rgb(0 0 0 / 0.36);
+    --verde: #30d158; --vermelho: #ff453a;
+    --bg-mica: #000000;
+    --selecao-toque: rgb(255 255 255 / 0.2);
+    --orb-claro: #64D2FF; --orb-escuro: #1E40AF; --orb-preto: rgb(0 0 0 / 0.9); --orb-medio: #0A84FF; --orb-roxo: #BF5AF2; --orb-lilas: #D0BCFF;
+  }
 }
+@media (min-width: 390px) { :root { --margem: 20px; } }
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fundo); color: var(--texto); min-height: 100dvh;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-.topo { max-width: 640px; margin: 8px auto 20px; display: flex; align-items: center; gap: 12px; }
+html, body { margin: 0; background: var(--fundo); color: var(--texto); }
+/* Nada pode passar da largura da tela (a entrada das telas desliza para o lado): se passar, o celular afasta o zoom
+   e a barra de abas pula */
+html, body { overflow-x: clip; }
+body { min-height: 100dvh; }
+button { font: inherit; color: inherit; border: 0; margin: 0; padding: 0; background: none; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* Casca: o que fica atrás da folha recua, como no iOS (o mesmo do .app-shell do app) */
+.casca { transform-origin: 50% 0; transition: transform var(--dur-sheet) var(--mola-sheet), border-radius var(--dur-sheet) var(--mola-sheet), filter 0.42s ease; }
+html.folha-aberta .casca { transform: translateY(calc(env(safe-area-inset-top) + 2px)) scale(0.93); border-radius: 24px; filter: brightness(0.72); overflow: hidden; }
+
+/* ----- Telas ----- */
+.tela { position: relative; max-width: 720px; margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) max(var(--margem), env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(var(--margem), env(safe-area-inset-left));
+  animation: tela-entra var(--dur-snappy) var(--mola-snappy) backwards; }
+.tela.voltando { animation-name: tela-volta; }
+@keyframes tela-entra { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes tela-volta { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+[dir="rtl"] .tela { animation-name: tela-volta; }
+[dir="rtl"] .tela.voltando { animation-name: tela-entra; }
+
+/* ----- Cabeçalho do app no celular: fixo no topo (altura zero, por cima do conteúdo), botões de 44 px ----- */
+#tela-enviar, #tela-baixar { padding-top: calc(var(--cab-topo) + 60px); }
+.cab { position: sticky; top: 0; z-index: 30; height: 0; margin: calc(-1 * (var(--cab-topo) + 60px)) 0 calc(var(--cab-topo) + 60px); pointer-events: none; }
+.cab-linha { position: relative; display: flex; align-items: center; justify-content: space-between; padding-top: var(--cab-topo); }
+.cab-linha > * { pointer-events: auto; }
+.titulo-tela { font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.025em; margin: 0; }
+.sub-tela { color: var(--suave); font-size: 14px; margin: 6px 0 0; min-height: 1em; }
+
+/* Desfoque progressivo do topo (o mesmo .apple-header-blur do app), mais forte conforme a página rola */
+.topo-desfoque { position: fixed; top: 0; left: 0; right: 0; height: calc(108px + env(safe-area-inset-top)); pointer-events: none; z-index: 20; --desfoque: 0; }
+.topo-desfoque > * { position: absolute; inset: 0; opacity: var(--desfoque); }
+.topo-desfoque > i:nth-child(1) { -webkit-backdrop-filter: blur(1px) saturate(140%); backdrop-filter: blur(1px) saturate(140%); -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 14%, #000 30%, transparent 44%); mask-image: linear-gradient(to top, transparent 0%, #000 14%, #000 30%, transparent 44%); }
+.topo-desfoque > i:nth-child(2) { -webkit-backdrop-filter: blur(2.5px) saturate(150%); backdrop-filter: blur(2.5px) saturate(150%); -webkit-mask-image: linear-gradient(to top, transparent 14%, #000 30%, #000 44%, transparent 58%); mask-image: linear-gradient(to top, transparent 14%, #000 30%, #000 44%, transparent 58%); }
+.topo-desfoque > i:nth-child(3) { -webkit-backdrop-filter: blur(5px) saturate(160%); backdrop-filter: blur(5px) saturate(160%); -webkit-mask-image: linear-gradient(to top, transparent 30%, #000 44%, #000 58%, transparent 72%); mask-image: linear-gradient(to top, transparent 30%, #000 44%, #000 58%, transparent 72%); }
+.topo-desfoque > i:nth-child(4) { -webkit-backdrop-filter: blur(10px) saturate(170%); backdrop-filter: blur(10px) saturate(170%); -webkit-mask-image: linear-gradient(to top, transparent 44%, #000 58%, #000 72%, transparent 86%); mask-image: linear-gradient(to top, transparent 44%, #000 58%, #000 72%, transparent 86%); }
+.topo-desfoque > i:nth-child(5) { -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); -webkit-mask-image: linear-gradient(to top, transparent 58%, #000 72%, #000 86%, transparent 100%); mask-image: linear-gradient(to top, transparent 58%, #000 72%, #000 86%, transparent 100%); }
+.topo-desfoque > i:nth-child(6) { -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); -webkit-mask-image: linear-gradient(to top, transparent 72%, #000 86%); mask-image: linear-gradient(to top, transparent 72%, #000 86%); }
+.topo-desfoque > b { background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-mica) 44.4%, transparent) 0%, color-mix(in srgb, var(--bg-mica) 34.8%, transparent) 22%, color-mix(in srgb, var(--bg-mica) 20.4%, transparent) 46%, color-mix(in srgb, var(--bg-mica) 8.4%, transparent) 70%, color-mix(in srgb, var(--bg-mica) 2.4%, transparent) 86%, transparent 100%); }
+
+/* Voltar: pílula com a seta e o nome da tela anterior; ao rolar, encolhe até virar um círculo só com a seta */
+.voltar { height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 999px; flex: none;
+  background: var(--vidro); box-shadow: var(--sombra); -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px); color: var(--texto);
+  transition: padding var(--dur-morph) var(--mola-morph), background-color 0.2s, box-shadow 0.2s; }
+.voltar .icone { width: 14px; height: 14px; }
+.voltar-txt { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 40vw; margin-left: 6px; font-size: 15px; font-weight: 500;
+  opacity: 1; filter: blur(0); transition: max-width var(--dur-morph) var(--mola-morph), margin var(--dur-morph) var(--mola-morph), opacity 0.14s 0.05s, filter 0.15s var(--fade); }
+[dir="rtl"] .voltar-txt { margin-left: 0; margin-right: 6px; }
+.recolhido .voltar { padding: 0 11px; }
+.recolhido .voltar-txt { max-width: 0; opacity: 0; margin: 0; filter: blur(4px); transition: max-width var(--dur-morph) var(--mola-morph), margin var(--dur-morph) var(--mola-morph), opacity 0.08s, filter 0.15s var(--fade); }
+
+/* Título que ressurge centralizado no cabeçalho quando o título grande sai da tela */
+.cab-titulo { position: absolute; left: 50%; top: var(--cab-topo); height: 44px; max-width: 42%; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; opacity: 0; transform: translateX(-50%) translateY(7px) scale(0.96);
+  transition: opacity var(--dur-snappy) var(--mola-snappy), transform var(--dur-snappy) var(--mola-snappy); }
+.cab-titulo::before { content: ''; position: absolute; inset: -8px -24px; z-index: -1; border-radius: 999px; background: rgb(0 0 0 / 0.15); filter: blur(24px); }
+.cab-titulo h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; filter: drop-shadow(0 0 10px rgba(0,0,0,0.22)); user-select: none; }
+.recolhido .cab-titulo { opacity: 1; transform: translateX(-50%); }
+.cab-titulo.saindo { transform: translateX(-50%) translateY(-5px) scale(0.96); }
+@media (prefers-color-scheme: dark) {
+  .cab-titulo::before { background: rgb(0 0 0 / 0.5); }
+  .cab-titulo h2 { filter: drop-shadow(0 0 14px rgba(0,0,0,0.7)); }
+}
+
+/* Botões do cabeçalho surgem crescendo com mola ao trocar de tela (HEADER_SWAP do app) */
+.surge { animation: surge var(--dur-settle) var(--mola-settle) backwards, aparece-r 0.18s var(--fade) backwards; }
+@keyframes surge { from { transform: scale(0.7); } to { transform: none; } }
+@keyframes aparece-r { from { opacity: 0; } }
+
+/* Direita: pílula com dois botões (Filtrar e Opções). Por Opções, ela encolhe numa bola e o menu nasce dela */
+.cab-acoes { position: relative; display: flex; align-items: center; gap: 10px; }
+.pilula-cab { position: relative; width: 88px; height: 44px; border-radius: 999px; overflow: hidden; min-width: 44px;
+  background: var(--vidro); box-shadow: var(--sombra); -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px);
+  transition: width var(--dur-settle) var(--mola-settle); }
+.pil-btn { position: absolute; top: 0; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--texto); transition: color 150ms; }
+.pil-esq { left: 0; transition: opacity 0.16s 0.1s, transform var(--dur-settle) var(--mola-settle) 0.1s, color 150ms; }
+.pil-dir { right: 0; }
+.pil-btn .icone { width: 15px; height: 15px; }
+.pil-dir .icone { width: 19px; height: 19px; }
+.pil-btn.azul { color: var(--azul); }
+/* Filtro ligado: um pontinho no ícone, sem pintar o botão de azul */
+.pil-esq { position: relative; }
+.pil-esq.ativo::after { content: ''; position: absolute; top: 9px; inset-inline-end: 7px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pilula-cab.bola { width: 44px; }
+.pilula-cab.bola .pil-esq { opacity: 0; transform: scale(0.5); pointer-events: none; transition: opacity 0.13s var(--fade), transform 0.13s var(--fade); }
+/* Some quando o menu assume o lugar dele (fica um pouco maior, invisível) e volta com mola quando o menu entra nele */
+.pilula-cab.aberta { opacity: 0; transform: scale(1.2); pointer-events: none; transition: width var(--dur-settle) var(--mola-settle), opacity 0.15s var(--fade) 0.05s, transform 0s 0.15s; }
+.pilula-cab.aberta .icone { opacity: 0; transition: opacity 0.07s; }
+.pilula-cab.voltando { transition: width var(--dur-settle) var(--mola-settle), opacity 0.1s 0.12s, transform var(--dur-volta) var(--mola-volta) 0.12s; }
+.pilula-cab.voltando .icone { transition: opacity 0.18s 0.24s; }
+.menu-fundo { position: fixed; inset: 0; z-index: 40; }
+.menu-pop { position: absolute; top: 0; right: 0; z-index: 50; width: min(290px, calc(100vw - 32px)); border-radius: 30px; overflow: hidden;
+  background: var(--vidro-forte); box-shadow: var(--sombra-capa); -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px);
+  clip-path: inset(0 0 calc(100% - 44px) calc(100% - 44px) round 22px); opacity: 0; }
+[dir="rtl"] .menu-pop { right: auto; left: 0; clip-path: inset(0 calc(100% - 44px) calc(100% - 44px) 0 round 22px); }
+.menu-pop.abre { clip-path: inset(-80px round 100px); opacity: 1;
+  transition: clip-path var(--dur-snappy) var(--mola-snappy), opacity 0.12s ease-out; }
+.menu-pop.fecha { transition: clip-path var(--dur-aperto) var(--mola-aperto), opacity 0.1s 0.17s; }
+.menu-conteudo { display: flex; flex-direction: column; padding: 6px; transform-origin: top right; opacity: 0; transform: scale(0.9); filter: blur(10px); }
+.menu-pop.abre .menu-conteudo { opacity: 1; transform: none; filter: none;
+  transition: opacity 0.22s ease-out 0.06s, filter 0.28s ease-out 0.04s, transform var(--dur-bouncy) var(--mola-bouncy); }
+.menu-pop.fecha .menu-conteudo { opacity: 0; transform: scale(0.92); filter: blur(8px); transition: opacity 0.15s var(--fade), transform 0.15s var(--fade), filter 0.15s var(--fade); }
+/* Opções: como as MenuOptionItem do app no celular (16 px, 44 px de altura, cantos de 20 px) */
+.opcao-menu { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 20px; text-align: start;
+  font-size: 16px; font-weight: 500; color: var(--texto); transition: background-color 150ms, color 150ms, box-shadow 150ms; user-select: none; }
+.opcao-menu .icone { width: 14px; height: 14px; }
+.opcao-menu:active, .opcao-menu.tocada { background: var(--selecao-toque); }
+@media (hover: hover) { .opcao-menu:hover { background: var(--hover); } }
+
+/* Botões redondos (modo de seleção, folha, X da busca) */
+.redondo, .pilula, .opcao, .baixar-capa {
+  background: var(--vidro); box-shadow: var(--sombra);
+  -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px);
+  transition: background-color 150ms, color 150ms;
+}
+@media (hover: hover) { .redondo:hover, .pilula:hover, .opcao:hover, .voltar:hover { background-color: var(--hover); } }
+.redondo { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.redondo.azul { color: var(--azul); }
+.redondo .icone { width: 20px; height: 20px; }
+.pilula { height: 44px; padding: 0 20px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.pilula.destaque { background: rgba(var(--azul-rgb), 0.2); color: var(--azul); }
+.pilula:disabled { opacity: 0.4; }
+.icone { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pilula .icone { width: 13px; height: 13px; }
+[dir="rtl"] .icone.espelha { transform: scaleX(-1); }
+
+/* ----- Início: marca centralizada (ícone + "Player", 42 px, como no menu lateral) e o computador ligado ----- */
+@font-face { font-family: 'Player Brand'; font-style: normal; font-weight: 900; font-display: block; src: url('/marca.woff2') format('woff2'); }
+.marca-topo { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 28px; }
+.marca { display: flex; align-items: baseline; gap: 2px; margin: 0; font-size: 42px; line-height: 1; letter-spacing: -0.02em;
+  font-family: 'Player Brand', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; font-weight: 900; color: var(--texto);
+  animation: marca-entra var(--dur-snappy) var(--mola-snappy) both; }
+.marca svg { height: 0.72em; width: auto; fill: currentColor; flex: none; }
+@keyframes marca-entra { from { opacity: 0; transform: scale(0.92); } }
+.pc { margin: 12px 0 0; font-size: 14px; color: var(--suave); min-height: 1.2em; }
+/* ----- Início: as duas opções ----- */
+.opcoes { display: flex; flex-direction: column; gap: 14px; margin-top: 36px; }
+.opcao { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px; border-radius: 28px; text-align: start; }
+.opcao-icone { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none;
+  background: rgba(var(--azul-rgb), 0.16); color: var(--azul); }
+.opcao-icone .icone { width: 24px; height: 24px; }
+.opcao-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.opcao-texto b { font-size: 17px; font-weight: 600; }
+.opcao-texto span { font-size: 13px; color: var(--suave); line-height: 1.35; }
+.opcao-seta { color: var(--suave); display: flex; }
+
+/* ----- Enviar: como a área de arrastar do Estúdio. A luz colorida (canvas, contorno que muda de forma) fica atrás
+   do título e da área, com 16 px de margem; a área não tem card: ícone, título, dica e formatos direto sobre a luz.
+   Com envios, a luz sobe e vira uma faixa no topo, e a área encolhe para uma linha ----- */
+#tela-enviar { display: flex; flex-direction: column; min-height: 100dvh; }
+#tela-enviar[hidden] { display: none !important; }
+.luz { position: absolute; z-index: 0; top: 8px; left: 8px; right: 8px; pointer-events: none; }
+/* O conteúdo fica sobre a luz, mas sem criar uma camada que prenda o cabeçalho sob o desfoque do topo */
+#tela-enviar > :not(.luz):not(.cab) { position: relative; z-index: 1; }
+.luz canvas { display: block; width: 100%; opacity: 0.85; transition: opacity 300ms; }
+.escolher { position: relative; flex: 1; min-height: 280px; padding: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; cursor: pointer; animation: zona-entra 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes zona-entra { from { opacity: 0; transform: translateY(12px) scale(0.95); } }
+.escolher > span { display: flex; flex-direction: column; align-items: center; transition: transform 500ms ease-out; }
+.escolher:active > span { transform: scale(1.06); }
+.escolher-icone { color: var(--azul); display: flex; margin-bottom: 20px; transition: transform 500ms ease-out; }
+.escolher-icone .icone { width: 48px; height: 48px; stroke-width: 2; }
+.escolher b { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+.escolher .dica-zona { font-size: 14px; line-height: 1.6; color: color-mix(in srgb, var(--texto) 75%, transparent); max-width: 28rem; margin-bottom: 16px; }
+.escolher .formatos { font-size: 12px; font-weight: 600; letter-spacing: 0.025em; color: var(--azul); }
+/* Com envios: uma linha só (ícone 22 + texto), dentro da faixa de luz */
+#tela-enviar.com-envios .escolher { flex: none; min-height: 36px; padding: 4px 24px; margin: 24px auto 40px; border-radius: 999px;
+  animation: linha-entra 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes linha-entra { from { opacity: 0; transform: translateY(14px); } }
+#tela-enviar.com-envios .escolher > span { flex-direction: row; gap: 12px; }
+#tela-enviar.com-envios .escolher-icone { margin: 0; }
+#tela-enviar.com-envios .escolher-icone .icone { width: 22px; height: 22px; }
+#tela-enviar.com-envios .escolher b { font-size: 16px; margin: 0; }
+#tela-enviar.com-envios .dica-zona, #tela-enviar.com-envios .formatos { display: none; }
+.envios { list-style: none; margin: 0; padding: 0 0 8px; display: flex; flex-direction: column; gap: 16px; }
+/* Itens a enviar: como os cards da fila dos Estúdios, mais baixos. O fundo tem os tons da capa em movimento (o
+   CoverAmbientBackground dos Estúdios, desenhado numa tela pequena); capa, título, autor, formato e tamanho; à direita,
+   enviar e cancelar só com ícones. A barra de progresso só aparece depois de mandar enviar */
+.envio { position: relative; isolation: isolate; overflow: hidden; padding: 14px 16px; border-radius: 24px; user-select: none;
+  box-shadow: var(--sombra); }
+@keyframes card-entra { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+.envio.saindo { animation: card-sai 0.2s var(--fade) both; }
+@keyframes card-sai { to { opacity: 0; transform: scale(0.95); } }
+.envio-fundo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; background: #fff; }
+@media (prefers-color-scheme: dark) { .envio-fundo { background: #03060c; } }
+.envio-linha { display: flex; align-items: center; gap: 14px; }
+.envio-capa { width: 60px; height: 84px; border-radius: 14px; flex: none; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  color: var(--suave); background: rgb(0 0 0 / 0.1); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+@media (prefers-color-scheme: dark) { .envio-capa { background: rgb(255 255 255 / 0.1); } }
+.envio-capa img { width: 100%; height: 100%; object-fit: cover; display: block; animation: aparece 0.3s var(--fade); }
+.envio-capa .icone { width: 22px; height: 22px; }
+.envio-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.envio-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.envio-nomes { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.envio .nome { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.envio .autor, .envio .info { margin: 0; font-size: 12px; font-weight: 500; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.envio .autor { font-size: 13px; }
+.envio .resultado { margin: 4px 0 0; font-size: 12px; font-weight: 600; }
+.envio-botoes { display: flex; align-items: center; gap: 8px; flex: none; }
+.mini { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none;
+  background: var(--card-75); box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px); transition: background-color 150ms; }
+.mini .icone { width: 15px; height: 15px; }
+.mini.azul { color: var(--azul); }
+.mini.vermelho { color: #ef4444; }
+@media (hover: hover) { .mini.azul:hover { background: rgba(var(--azul-rgb), 0.2); } .mini.vermelho:hover { background: rgb(239 68 68 / 0.2); } }
+/* Progresso (só enviando ou na fila): a barra na cor da capa, como a dos Estúdios */
+.envio-progresso { margin-top: 10px; animation: aparece 0.2s var(--fade); }
+.envio-estado { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+.envio-estado span { font-size: 11px; font-weight: 500; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.envio-estado b { font-size: 14px; font-weight: 900; letter-spacing: -0.025em; flex: none; }
+.barra { height: 12px; padding: 2px; border-radius: 999px; overflow: hidden; background: var(--trilho, rgba(var(--azul-rgb), 0.14)); }
+.barra > i { display: block; height: 100%; width: 2%; border-radius: 999px; background: var(--preenche, var(--azul)); box-shadow: var(--brilho, none); transition: width 0.35s ease-out; }
+.ok { color: var(--verde) !important; }
+.falhou { color: var(--vermelho) !important; }
+
+/* ----- Busca: igual à barra de pesquisa do app no celular ----- */
+.busca-linha { position: relative; margin-top: 22px; height: 44px; }
+.busca { position: absolute; inset: 0 auto 0 0; width: 100%; display: flex; align-items: center; gap: 8px; padding: 0 14px;
+  border-radius: 999px; background: var(--vidro); box-shadow: var(--sombra); -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px);
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s; cursor: text; }
+[dir="rtl"] .busca { inset: 0 0 0 auto; }
+.busca-linha.com-texto .busca { width: calc(100% - 52px); }
+.busca:focus-within { background: rgba(var(--azul-rgb), 0.15); }
+.busca .icone { width: 14px; height: 14px; color: var(--suave); transition: color 0.15s; }
+.busca:focus-within .icone { color: var(--azul); }
+.busca input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--texto); font: inherit; font-size: 16px; padding: 0; }
+.busca input::placeholder { color: var(--suave); }
+/* X ao lado: entra de trás da barra, crescendo (mesma mola "snappy" do app) */
+.limpar { position: absolute; top: 0; right: 0; opacity: 0; transform: translateX(-18px) scale(0.55); pointer-events: none;
+  transition: opacity var(--dur-snappy) var(--mola-snappy), transform var(--dur-snappy) var(--mola-snappy), background-color 150ms; }
+[dir="rtl"] .limpar { right: auto; left: 0; transform: translateX(18px) scale(0.55); }
+.busca-linha.com-texto .limpar { opacity: 1; transform: none; pointer-events: auto; }
+.limpar .icone { width: 13px; height: 13px; }
+
+/* ----- Grade de audiobooks: como os cards da biblioteca (capa 1:1,6, cantos grandes, título e autor) ----- */
+.grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; margin-top: 22px; }
+@media (min-width: 560px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.livro { min-width: 0; animation: tela-entra var(--dur-snappy) var(--mola-snappy) backwards; }
+.livro-capa { position: relative; }
+.capa { display: block; width: 100%; aspect-ratio: 1 / 1.6; border-radius: 24px; object-fit: cover; box-shadow: var(--sombra-capa); background: var(--ios-fill); }
+.capa.letra { display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: var(--azul);
+  background: linear-gradient(160deg, rgba(var(--azul-rgb), 0.28), rgba(109, 40, 217, 0.22)); }
+/* Baixar: botão redondo sobre a capa, como os selos e botões dos cards */
+.baixar-capa { position: absolute; right: 10px; bottom: 10px; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: rgb(0 0 0 / 0.55); color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / 0.3); text-decoration: none; }
+[dir="rtl"] .baixar-capa { right: auto; left: 10px; }
+.baixar-capa .icone { width: 18px; height: 18px; }
+.baixar-capa.feito { background: rgba(36, 138, 61, 0.75); }
+/* Modo de seleção, como o "excluir vários" do app: a capa fica mais apagada (a escolhida encolhe e apaga mais), um véu
+   escuro cobre a capa e um círculo no centro fica azul com o ✓ quando escolhido */
+.marcar { position: absolute; inset: 0; border-radius: 24px; display: none; align-items: center; justify-content: center; background: rgb(0 0 0 / 0.25); pointer-events: none; }
+.marcar > i { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 2px solid rgb(255 255 255 / 0.7); background: rgb(0 0 0 / 0.3); color: transparent; transition: background-color 150ms, border-color 150ms, color 150ms; }
+.marcar .icone { width: 18px; height: 18px; }
+.livro.escolhido .marcar > i { background: var(--azul); border-color: var(--azul); color: #fff; }
+.livro-capa { border-radius: 24px; overflow: hidden; box-shadow: var(--sombra-capa); }
+.livro-capa .capa { transition: scale 500ms cubic-bezier(0.4, 0, 0.2, 1), opacity 500ms cubic-bezier(0.4, 0, 0.2, 1); }
+.selecionando .livro-capa .capa { opacity: 0.8; }
+.selecionando .livro.escolhido .livro-capa .capa { scale: 0.95; opacity: 0.5; }
+.selecionando .livro { cursor: pointer; }
+.selecionando .marcar { display: flex; }
+/* Baixar selecionados: só com algo escolhido */
+#sel-baixar:disabled { opacity: 0.4; pointer-events: none; }
+.selecionando .baixar-capa { display: none; }
+.livro-titulo { margin: 10px 0 0; font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.livro-autor { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: var(--suave); overflow-wrap: anywhere; }
+.livro-info { margin: 2px 0 0; font-size: 11px; color: var(--suave); }
+.aviso { color: var(--suave); font-size: 14px; text-align: center; padding: 40px 0 8px; margin: 0; }
+.aviso .pilula { margin-top: 14px; }
+.dica { color: var(--suave); font-size: 12px; line-height: 1.45; margin: 28px 4px 0; text-align: center; }
+
+/* ----- Folha de filtros: a MobileSheet do app (sobe da base até 12 px do topo, cantos de 38 px, bg-card/95 com
+   desfoque, sem alça; voltar à esquerda e título no centro; arrastar para baixo fecha; a tela de trás recua) ----- */
+.folha-fundo { position: fixed; inset: 0; z-index: 9000; background: rgb(0 0 0 / 0.35); animation: aparece 200ms ease both; }
+.folha { position: fixed; z-index: 9001; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 12px); display: flex; flex-direction: column;
+  overflow: hidden; border-radius: 38px 38px 0 0; background: var(--vidro-forte); box-shadow: var(--sombra-capa); color: var(--texto);
+  -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px);
+  animation: folha-sobe var(--dur-sheet) var(--mola-sheet) backwards; }
+.folha.saindo { animation: folha-desce var(--dur-snappy) var(--mola-snappy) both; }
+.folha-fundo.saindo { animation: some 200ms ease both; }
+@keyframes folha-sobe { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes folha-desce { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes aparece { from { opacity: 0; } }
+@keyframes some { to { opacity: 0; } }
+.folha-topo { flex: none; padding: 8px var(--margem) 12px; touch-action: none; user-select: none; cursor: grab; }
+.folha-titulo { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 6px; }
+.folha-titulo .redondo { position: absolute; left: 0; background: var(--card-75); }
+[dir="rtl"] .folha-titulo .redondo { left: auto; right: 0; }
+.folha-titulo h2 { padding: 0 56px; font-size: 17px; font-weight: 600; line-height: 1.25; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folha-corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px var(--margem) 24px; display: flex; flex-direction: column; gap: 16px; }
+/* Grupos e chips: os do filtro do app (rótulo 12 px; chips de 32 px, bg-card/75; escolhido em azul) */
+.grupo > span { display: block; font-size: 12px; font-weight: 500; color: var(--suave); margin: 0 0 6px; padding: 0 4px; }
+.grupo > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { height: 32px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px;
+  background: var(--card-75); color: var(--texto); transition: background-color 150ms, color 150ms; }
+@media (hover: hover) { .chip:hover { background: var(--hover); } }
+.chip.ativo { background: rgba(var(--azul-rgb), 0.2); color: var(--azul); }
+/* Rodapé: quantos ficam à esquerda; Limpar e Aplicar (44 px) à direita */
+.folha-rodape { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px var(--margem) max(16px, env(safe-area-inset-bottom)); }
+.folha-rodape > span { flex: 1; min-width: 0; font-size: 12px; color: var(--suave); padding: 0 4px; }
+.folha-rodape .pilula { padding: 0 20px; gap: 6px; background: var(--card-75); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); }
+.folha-rodape .pilula.destaque { background: rgba(var(--azul-rgb), 0.2); color: var(--azul); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+.folha-rodape .pilula .icone { width: 13px; height: 13px; }
+
+/* ----- Endereço que não vale mais ----- */
+.sem-acesso { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  text-align: center; padding: 24px var(--margem); }
+.sem-acesso h1 { font-size: 24px; margin: 6px 0 0; letter-spacing: -0.02em; }
+.sem-acesso p { color: var(--suave); line-height: 1.5; margin: 0; max-width: 420px; font-size: 14px; }
 .logo { width: 48px; height: 48px; border-radius: 12px; }
-.logo.grande { width: 80px; height: 80px; border-radius: 20px; }
-h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
-h2 { font-size: 18px; margin: 0; }
-.sub { color: var(--suave); font-size: 14px; margin: 4px 0 0; }
-.cartao { background: var(--cartao); border-radius: 22px; padding: 18px; }
-.linha-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.botao { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
-  border-radius: 999px; border: 0; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
-  background: var(--azul-fundo); color: var(--azul); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.botao { gap: 6px; }
-.icone { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* Botão principal: transparente, com brilho na borda (nenhum botão tem fundo sólido) */
-.botao.principal { background: var(--azul-fundo); color: var(--azul); margin-top: 14px; width: 100%;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--azul) 45%, transparent), 0 0 18px -6px var(--azul); }
-.botao:active { opacity: .7; }
-.busca { width: 100%; margin-top: 12px; min-height: 40px; border-radius: 12px; border: 0; padding: 0 12px;
-  background: var(--fundo); color: var(--texto); font: inherit; font-size: 16px; }
-.livros, .envios { list-style: none; margin: 8px 0 0; padding: 0; }
-.livro { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linha); }
-.livro:first-child { border-top: 0; }
-.capa { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; flex: none; background: var(--azul-fundo);
-  display: flex; align-items: center; justify-content: center; color: var(--azul); font-weight: 700; font-size: 20px; }
-.info { flex: 1; min-width: 0; }
-.titulo { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.detalhe { color: var(--suave); font-size: 13px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.envio { padding: 10px 0; border-top: 1px solid var(--linha); font-size: 14px; }
-.envio:first-child { border-top: 0; margin-top: 6px; }
-.envio .detalhe { white-space: normal; }
-.barra { height: 6px; border-radius: 3px; background: var(--linha); margin-top: 8px; overflow: hidden; }
-.barra > i { display: block; height: 100%; width: 0; background: var(--azul); transition: width .2s; }
-.ok { color: var(--verde); }
-.falhou { color: var(--vermelho); }
-.aviso { color: var(--suave); font-size: 14px; text-align: center; padding: 16px 0 4px; margin: 0; }
-.dica { color: var(--suave); font-size: 13px; line-height: 1.45; margin: 0 6px; }
-.sem-acesso { text-align: center; align-items: center; padding-top: 12vh; }
-.sem-acesso p { color: var(--suave); line-height: 1.5; margin: 0; max-width: 420px; }
-@media (prefers-reduced-motion: reduce) { .barra > i { transition: none; } }
+.logo.grande { width: 88px; height: 88px; border-radius: 22px; box-shadow: var(--sombra-capa); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tela, .livro, .envio, .folha, .folha-fundo, .escolher, .envio::before { animation-duration: 1ms; }
+  .casca { transition-duration: 1ms; }
+  .busca, .limpar, .barra > i { transition-duration: 1ms; }
+}
+
+/* ----- Barra de abas na base (a do app no celular): vidro, 62 px, pílula cinza sob a aba atual que desliza com
+   mola; ao rolar para baixo encolhe um pouco e volta ao subir ----- */
+.tela { padding-bottom: calc(max(12px, env(safe-area-inset-bottom) - 12px) + 62px + 28px) !important; }
+.abas-base { position: fixed; left: 0; right: 0; bottom: 0; z-index: 95; pointer-events: none;
+  padding: 0 max(var(--margem), calc((100vw - 560px) / 2), calc(12px + env(safe-area-inset-left)), calc(12px + env(safe-area-inset-right))) max(12px, calc(env(safe-area-inset-bottom) - 12px)); }
+.abas { position: relative; height: 62px; padding: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center;
+  border-radius: 31px; pointer-events: auto; touch-action: none; user-select: none;
+  background: rgb(255 255 255 / 0.28); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  box-shadow: 0 6px 22px -6px rgba(0, 0, 0, 0.32), 0 1px 4px rgba(0, 0, 0, 0.10);
+  transform-origin: bottom center; transition: transform var(--dur-morph) var(--mola-morph); }
+@media (prefers-color-scheme: dark) { .abas { background: rgba(28, 28, 32, 0.36); } }
+.abas.encolhida { transform: scale(0.86); }
+.abas.apertada { transform: scale(1.04); transition: transform var(--dur-bouncy) var(--mola-bouncy); }
+.abas-pilula { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); pointer-events: none;
+  transition: translate var(--dur-snappy) var(--mola-snappy); }
+/* O destaque: ao tocar "levanta" (maior que a barra, como uma lente) e, arrastando além das pontas, estica e resiste */
+.abas-pilula > i { position: absolute; inset: 0; border-radius: 999px; background: var(--ios-fill);
+  transform: translateX(var(--estica, 0px)) scale(var(--sx, 1), var(--sy, 1));
+  transition: transform var(--dur-bouncy) var(--mola-bouncy), background-color 0.2s; }
+.abas.apertada .abas-pilula > i { background: var(--ios-fill-forte); }
+.abas[data-ativa="baixar"] .abas-pilula { translate: 100% 0; }
+[dir="rtl"] .abas-pilula { left: auto; right: 4px; }
+[dir="rtl"] .abas[data-ativa="baixar"] .abas-pilula { translate: -100% 0; }
+.abas button { position: relative; z-index: 1; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--texto); transition: color 150ms; }
+.abas button[aria-selected="true"] { color: var(--azul); }
+.abas button .icone { width: 22px; height: 22px; transition: scale var(--dur-bouncy) var(--mola-bouncy); }
+.abas.apertada button.sob .icone { scale: 1.12; }
+.abas button.pula .icone { animation: pula 0.46s ease-out; }
+@keyframes pula { 32% { transform: scale(1.3) translateY(-3px); } 68% { transform: scale(0.92); } 100% { transform: none; } }
+
+/* Grupos da lista (Ver todos da biblioteca): título de seção e a grade */
+.grupos { margin-top: 22px; display: flex; flex-direction: column; gap: 48px; }
+.grupo-livros h2 { margin: 0 0 16px; font-size: 20px; font-weight: 700; }
+.grupo-livros .grade { margin-top: 0; }
+body.com-barra-grupos #tela-baixar .grupos { padding-inline-end: 24px; }
+
+/* Barra lateral dos grupos: pequena (só a letra atual em azul); ao tocar cresce e mostra a pílula na letra */
+.barra-grupos { position: fixed; z-index: 30; top: 50%; transform: translateY(-50%); right: max(6px, calc(env(safe-area-inset-right) + 4px));
+  width: 24px; display: flex; justify-content: center; transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.barra-grupos.palavras { width: 42px; }
+.barra-grupos.aberta { width: 44px; }
+.barra-grupos.palavras.aberta { width: 58px; }
+.barra-grupos[hidden] { display: none; }
+.barra-grupos nav { width: 100%; display: flex; flex-direction: column; align-items: center; overflow: hidden; touch-action: none; user-select: none;
+  height: min(calc(var(--n) * 17px + 8px), calc(100dvh - 260px)); padding: 2px; border-radius: 999px;
+  /* Fechada: discreta, só os rótulos, sem fundo nem sombra; o vidro aparece só ao tocar */
+  background: transparent; box-shadow: none;
+  transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1), padding 420ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms, box-shadow 300ms; }
+.barra-grupos.aberta nav { height: min(calc(var(--n) * 36px + 8px), calc(100dvh - 260px)); padding: 6px; gap: 4px; background: var(--card-85);
+  -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px); box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); }
+.barra-grupos.palavras.aberta nav { border-radius: 18px; gap: 6px; height: min(calc(var(--n) * 34px + 8px), calc(100dvh - 260px)); }
+.barra-grupos button { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center;
+  border-radius: 999px; font-size: 8px; line-height: 1; font-weight: 700; color: var(--suave);
+  transition: font-size 420ms cubic-bezier(0.22, 1, 0.36, 1), max-height 420ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms; }
+.barra-grupos button span { position: relative; z-index: 1; white-space: nowrap; letter-spacing: -0.03em; }
+.barra-grupos button.atual { color: var(--azul); }
+.barra-grupos.aberta button { font-size: 12px; max-height: 32px; }
+.barra-grupos.palavras.aberta button { font-size: 10px; max-height: 28px; border-radius: 12px; padding: 0 4px; letter-spacing: -0.01em; }
+/* A pílula do grupo atual (a mesma da barra de abas; mais forte com o dedo apoiado) */
+.barra-grupos button::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ios-fill); opacity: 0; scale: 0.8;
+  transition: opacity 200ms, scale var(--dur-snappy) var(--mola-snappy), background-color 200ms; }
+.barra-grupos.aberta button.atual::before { opacity: 1; scale: 1; }
+.barra-grupos.arrastando button.atual::before { background: var(--ios-fill-forte); }
+.barra-grupos-fundo { position: fixed; inset: 0; z-index: 29; }
+
+/* Ordenar por (dentro do menu de opções): título e opções; a escolhida com a pílula azul e o ✓ */
+.menu-painel { display: flex; flex-direction: column; }
+.menu-painel.entra { animation: painel-entra 0.42s var(--mola-morph) backwards; }
+.menu-painel.sai { position: absolute; inset: 6px 6px auto; pointer-events: none; animation: painel-sai 0.2s var(--fade) forwards; }
+@keyframes painel-entra { from { opacity: 0; transform: scale(0.96); filter: blur(6px); } }
+@keyframes painel-sai { to { opacity: 0; transform: scale(1.03); filter: blur(6px); } }
+.menu-conteudo { position: relative; }
+.menu-titulo { margin: 0; padding: 8px 12px 6px; font-size: 14px; font-weight: 700; }
+.opcao-ordem { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; min-height: 44px;
+  border-radius: 20px; font-size: 16px; font-weight: 600; text-align: start; color: var(--texto); transition: background-color 150ms; }
+.opcao-ordem::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(var(--azul-rgb), 0.15); opacity: 0; transition: opacity 0.2s; }
+.opcao-ordem.escolhida::before { opacity: 1; }
+.ordem-esq { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.opcao-ordem .icone { width: 15px; height: 15px; color: var(--suave); position: relative; flex: none; }
+.opcao-ordem.escolhida, .opcao-ordem.escolhida .icone { color: var(--azul); font-weight: 700; }
+.opcao-ordem .ordem-ok { width: 16px; height: 16px; opacity: 0; scale: 0.6; transition: opacity 0.2s, scale var(--dur-snappy) var(--mola-snappy); }
+.opcao-ordem.escolhida .ordem-ok { opacity: 1; scale: 1; }
+.opcao-ordem:active { background: var(--selecao-toque); }
+
+/* Baixando: o ícone pulsa até o computador confirmar que o arquivo chegou inteiro */
+.baixar-capa.andando .icone { animation: baixando 1.1s ease-in-out infinite; }
+@keyframes baixando { 50% { opacity: 0.35; transform: translateY(2px); } }
+
+/* Ordenar por na folha: a lista do pop-up, num bloco de vidro */
+.lista-ordem { display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 26px; background: var(--card-75); }
+.grupo-ordem .lista-ordem .opcao-ordem { font-size: 15px; }
+
+/* Opção sob o dedo (encostando ou arrastando): o mesmo destaque do passar o mouse */
+.opcao-menu[data-toque], .opcao-ordem[data-toque] { background: var(--hover); }
+.menu-pop { transform-origin: top right; }
+
+/* Enquanto a luz "cospe" itens: o texto de escolher some rápido (e volta no fim) */
+.escolher > span { transition: transform 500ms ease-out, opacity 160ms ease-out, filter 160ms ease-out; }
+.escolher.cuspindo > span { opacity: 0; filter: blur(4px); transform: scale(0.94); transition: opacity 120ms ease-in, filter 120ms ease-in, transform 120ms ease-in; }
+
+/* ----- Página do audiobook (cópia da página do Player no celular, só para ver) ----- */
+.livro { cursor: pointer; }
+.pagina-livro { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overflow-x: clip; background: var(--fundo); -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(max(12px, env(safe-area-inset-bottom) - 12px) + 62px + 28px); animation: tela-entra var(--dur-snappy) var(--mola-snappy) backwards; }
+.pagina-livro.saindo { animation: livro-sai 0.25s var(--fade) forwards; }
+@keyframes livro-sai { to { opacity: 0; transform: translateX(28px); } }
+body.com-pagina-livro { overflow: hidden; }
+body.com-pagina-livro .barra-grupos { display: none; }
+.livro-cab { position: sticky; top: 0; z-index: 5; height: 0; padding: var(--cab-topo) var(--margem) 0; display: flex; }
+.livro-cab .voltar { position: relative; align-self: flex-start; }
+/* Capa de ponta a ponta, esmaecendo na tela; desfoque no topo (cabeçalho legível) e na base (título e botões) */
+.livro-heroi { position: relative; height: min(150vw, 74dvh); }
+.livro-heroi-capa { position: absolute; inset: 0 0 -140px; z-index: 0; overflow: hidden; pointer-events: none; }
+.livro-heroi-capa img { position: absolute; left: 0; top: 0; width: 100%; object-fit: cover; }
+.livro-heroi-capa .capa-base { height: 100%; -webkit-mask-image: var(--mascara-base); mask-image: var(--mascara-base); }
+.livro-heroi-capa .capa-topo { height: calc(100% - 140px); filter: blur(24px); scale: 1.1; -webkit-mask-image: linear-gradient(to bottom, black 0px, black 20px, transparent 96px); mask-image: linear-gradient(to bottom, black 0px, black 20px, transparent 96px); }
+.livro-heroi-capa .capa-fundo { height: calc(100% - 140px); filter: blur(40px); scale: 1.1; -webkit-mask-image: var(--mascara-fundo); mask-image: var(--mascara-fundo); }
+.livro-heroi-capa .capa-sombra { position: absolute; inset: 0 0 auto; height: 144px; background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent); }
+.livro-heroi-capa .capa-letra { -webkit-mask-image: var(--mascara-base); mask-image: var(--mascara-base); position: absolute; inset: 0 0 0; display: flex; align-items: center; justify-content: center; font-size: 120px; font-weight: 800; color: var(--azul); background: var(--ios-fill); }
+.livro-heroi-capa { --mascara-base: linear-gradient(to bottom, black 0%, rgba(0,0,0,1) 38%, rgba(0,0,0,0.998) 41.5%, rgba(0,0,0,0.984) 45%, rgba(0,0,0,0.951) 48.5%, rgba(0,0,0,0.896) 52%, rgba(0,0,0,0.82) 55.5%, rgba(0,0,0,0.725) 59%, rgba(0,0,0,0.616) 62.5%, rgba(0,0,0,0.5) 66%, rgba(0,0,0,0.384) 69.5%, rgba(0,0,0,0.275) 73%, rgba(0,0,0,0.18) 76.5%, rgba(0,0,0,0.104) 80%, rgba(0,0,0,0.049) 83.5%, rgba(0,0,0,0.016) 87%, rgba(0,0,0,0.002) 90.5%, rgba(0,0,0,0) 94%);
+  --mascara-fundo: linear-gradient(to bottom, transparent 38%, rgba(0,0,0,0.002) 39.1%, rgba(0,0,0,0.016) 40.2%, rgba(0,0,0,0.049) 41.4%, rgba(0,0,0,0.104) 42.5%, rgba(0,0,0,0.18) 43.6%, rgba(0,0,0,0.275) 44.8%, rgba(0,0,0,0.384) 45.9%, rgba(0,0,0,0.5) 47%, rgba(0,0,0,0.616) 48.1%, rgba(0,0,0,0.725) 49.2%, rgba(0,0,0,0.82) 50.4%, rgba(0,0,0,0.896) 51.5%, rgba(0,0,0,0.951) 52.6%, rgba(0,0,0,0.984) 53.8%, rgba(0,0,0,0.998) 54.9%, rgba(0,0,0,1) 56%, rgba(0,0,0,1) 64%, rgba(0,0,0,0.998) 65.5%, rgba(0,0,0,0.984) 67%, rgba(0,0,0,0.951) 68.5%, rgba(0,0,0,0.896) 70%, rgba(0,0,0,0.82) 71.5%, rgba(0,0,0,0.725) 73%, rgba(0,0,0,0.616) 74.5%, rgba(0,0,0,0.5) 76%, rgba(0,0,0,0.384) 77.5%, rgba(0,0,0,0.275) 79%, rgba(0,0,0,0.18) 80.5%, rgba(0,0,0,0.104) 82%, rgba(0,0,0,0.049) 83.5%, rgba(0,0,0,0.016) 85%, rgba(0,0,0,0.002) 86.5%, rgba(0,0,0,0) 88%); }
+.livro-heroi-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 0 20px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.livro-heroi-info h2 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.heroi-autor { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: color-mix(in srgb, var(--texto) 80%, transparent); text-shadow: 0 1px 8px rgb(0 0 0 / 0.25); }
+.heroi-meta { margin: 4px 0 0; font-size: 11px; font-weight: 600; color: color-mix(in srgb, var(--texto) 70%, transparent); text-shadow: 0 1px 8px rgb(0 0 0 / 0.25); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.explicito { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; border-radius: 3px; font-size: 9px; font-weight: 800; background: color-mix(in srgb, var(--texto) 60%, transparent); color: var(--fundo); }
+.heroi-botoes { margin-top: 16px; display: flex; justify-content: center; }
+.heroi-baixar { height: 44px; padding: 0 32px; min-width: 132px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(var(--azul-rgb), 0.25); color: var(--azul); font-size: 14px; font-weight: 700; text-decoration: none; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px); }
+.heroi-baixar .icone { width: 18px; height: 18px; }
+.heroi-baixar.andando .icone { animation: baixando 1.1s ease-in-out infinite; }
+/* Sinopse, informações e capítulos */
+.livro-corpo { position: relative; z-index: 1; padding: 24px var(--margem) 0; display: flex; flex-direction: column; gap: 32px; max-width: 720px; margin: 0 auto; }
+.livro-aviso { margin: 0; text-align: center; font-size: 14px; color: var(--suave); }
+.livro-secao h2 { margin: 0 0 16px; font-size: 20px; font-weight: 700; }
+.secao-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.secao-topo h2 { margin: 0; }
+.ler-mais { height: 32px; padding: 0 10px 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12px; font-weight: 600;
+  background: var(--card-75); color: var(--texto); box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); -webkit-backdrop-filter: blur(64px); backdrop-filter: blur(64px); }
+.ler-mais .icone { width: 15px; height: 15px; }
+.sinopse { margin: 0; font-size: 14px; line-height: 1.625; white-space: pre-line; color: color-mix(in srgb, var(--texto) 90%, transparent);
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.sinopse.aberta { -webkit-line-clamp: unset; display: block; }
+.livro-info-lista { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.livro-info-lista dt { font-size: 12px; font-weight: 500; color: var(--suave); }
+.livro-info-lista dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.capitulos { list-style: none; margin: 0 calc(-1 * var(--margem)); padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.capitulos li { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 18px; }
+.cap-num { width: 24px; flex: none; text-align: center; font-size: 12px; color: var(--suave); }
+.cap-titulo { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.cap-dur { flex: none; font-size: 12px; color: var(--suave); }

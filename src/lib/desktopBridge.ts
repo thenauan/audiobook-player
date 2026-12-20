@@ -23,23 +23,45 @@ export interface DesktopBridge {
   celularLigar?: (ligado: boolean) => Promise<CelularSituacao>;
   celularNovoToken?: () => Promise<CelularSituacao>;
   celularLivros?: (lista: CelularLivro[]) => Promise<boolean>;
+  celularIdioma?: (idioma: string) => Promise<boolean>;
   celularImportado?: (caminho: string) => Promise<boolean>;
   onCelularRecebido?: (cb: (dados: { caminho: string; nome: string }) => void) => () => void;
+  onCelularDetalhes?: (cb: (dados: { pedido: number; id: string }) => void) => () => void;
+  celularDetalhesResposta?: (pedido: number, dados: CelularDetalhes | null) => Promise<boolean>;
   /** Atualização automática (versões antigas do app instalado não têm) */
   atualizacaoSituacao?: () => Promise<AtualizacaoSituacao>;
-  atualizacaoBaixar?: () => Promise<AtualizacaoSituacao>;
+  atualizacaoBaixar?: (opcoes?: { instalarAoTerminar?: boolean }) => Promise<AtualizacaoSituacao>;
+  atualizacaoVerificar?: () => Promise<AtualizacaoSituacao>;
+  /** Sem argumento, só lê; com, grava e devolve as preferências */
+  atualizacaoPreferencias?: (novas?: Partial<AtualizacaoPreferencias>) => Promise<AtualizacaoPreferencias>;
   atualizacaoReiniciar?: () => Promise<boolean>;
   atualizacaoPagina?: () => Promise<void>;
   onAtualizacao?: (cb: (dados: AtualizacaoSituacao) => void) => () => void;
 }
 
 export interface AtualizacaoSituacao {
-  estado: 'nenhuma' | 'disponivel' | 'baixando' | 'pronta' | 'erro';
+  /** nenhuma: ainda não buscou (ou a busca falhou); atualizado: já está na versão mais recente */
+  estado: 'nenhuma' | 'verificando' | 'atualizado' | 'disponivel' | 'baixando' | 'pronta' | 'erro';
   versao: string;
   progresso: number;
   /** macOS (app sem assinatura): só abre a página do Release para baixar */
   manual: boolean;
   url: string;
+  /** Texto do Release no GitHub (Markdown) */
+  notas: string;
+  /** Data de publicação (ISO) */
+  data: string;
+  /** Tamanho do download, em bytes */
+  tamanho: number;
+  verificadoEm: number;
+  falhaBusca: boolean;
+  /** false quando o app roda do código (não se atualiza) */
+  disponivelNoApp?: boolean;
+}
+
+export interface AtualizacaoPreferencias {
+  buscarAoAbrir: boolean;
+  automatica: boolean;
 }
 
 export interface CelularSituacao {
@@ -51,12 +73,28 @@ export interface CelularSituacao {
   ultimoAcesso: number;
 }
 
+// Página de um audiobook no celular (só leitura): o que a página mostra além da lista
+export interface CelularDetalhes {
+  sinopse: string;
+  ano: string;
+  narrador: string;
+  genero: string;
+  explicito: boolean;
+  duracao: string;
+  capitulos: { t: string; d: number }[];
+  capa: string; // data URL (capa maior)
+}
+
 export interface CelularLivro {
   id: string;
   titulo: string;
   autor: string;
   caminho: string;
   capa?: string;
+  genero?: string;
+  idioma?: string;
+  adicionado?: number;
+  duracao?: number; // segundos
 }
 
 export const desktop: DesktopBridge | undefined =

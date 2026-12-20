@@ -26,6 +26,7 @@ import {
 import { SPRING } from '../lib/motion';
 import { ACCENT_COLORS } from '../lib/accentColors';
 import { CelularSetting } from '../components/CelularSetting';
+import { UPDATES_SUPPORTED, useUpdateState, useUpdatePrefs, setUpdatePrefs, checkForUpdates, openUpdateInfo } from '../lib/appUpdates';
 
 
 export function SettingToggle({
@@ -431,7 +432,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               
     </>
   );
+  // Atualizações: buscar agora (ou ver a versão encontrada)
+  const actionControls_update_check = () => (
+    <div className="flex items-center gap-2 shrink-0">
+      {updateFound ? (
+        <motion.button
+          data-press="true"
+          onClick={() => openUpdateInfo()}
+          className="h-8 px-4 rounded-full text-winblue bg-winblue/10 hover:bg-winblue/20 font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>{t('update_see_whats_new')}</span>
+          <Sparkles size={14} />
+        </motion.button>
+      ) : (
+        <motion.button
+          data-press="true"
+          disabled={updateInfo.estado === 'verificando'}
+          onClick={() => { void checkForUpdates(); }}
+          className="h-8 px-4 rounded-full text-winblue bg-winblue/10 hover:bg-winblue/20 font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-default"
+        >
+          <span>{t(updateInfo.estado === 'verificando' ? 'update_checking' : 'update_check_now')}</span>
+          <RefreshCw size={14} className={updateInfo.estado === 'verificando' ? 'animate-spin' : ''} />
+        </motion.button>
+      )}
+    </div>
+  );
   const settingActionControls: Record<string, () => React.ReactNode> = {
+    update_check: actionControls_update_check,
     settings_lib_folder: actionControls_settings_lib_folder,
     export_library: actionControls_export_library,
     import_backup: actionControls_import_backup,
@@ -464,6 +491,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     deviceSummary ? t(systemInfo?.isPhone || !IS_INSTALLED_APP ? 'settings_device_this' : 'settings_device_this_pc', { info: deviceSummary }) : '',
     systemInfo?.weak ? t('settings_lite_recommended') : '',
   ].filter(Boolean).join(' ');
+
+  // Atualizações do app instalado (Ajustes › Sistema › Atualizações)
+  const updateInfo = useUpdateState();
+  const updatePrefs = useUpdatePrefs();
+  const updateFound = updateInfo.estado === 'disponivel' || updateInfo.estado === 'baixando' || updateInfo.estado === 'pronta';
+  const updateCheckedAt = updateInfo.verificadoEm ? new Date(updateInfo.verificadoEm).toLocaleTimeString(resolvedLanguage, { hour: '2-digit', minute: '2-digit' }) : '';
+  const updateCheckSubtitle =
+    updateInfo.estado === 'verificando' ? t('update_checking_sub')
+    : updateFound ? t('update_available_title', { ver: updateInfo.versao })
+    : updateInfo.falhaBusca ? t('update_check_failed')
+    : updateInfo.estado === 'atualizado' ? t('update_up_to_date', { ver: APP_VERSION, time: updateCheckedAt })
+    : t('update_check_now_sub', { ver: APP_VERSION });
 
   // Tocar em qualquer parte da linha aciona o controle dela (quando há um único controle)
   const handleSettingRowClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -1326,6 +1365,27 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="space-y-6">
             <div className="space-y-2.5">
+              {/* Atualizações do app instalado: abre o submenu (como os itens do menu dos Ajustes) */}
+              {UPDATES_SUPPORTED && (
+                <div onClick={() => navigateTo('settings-atualizacoes')} className="settings-list-row py-3 sm:py-3.5 px-4 sm:px-5 rounded-[32px] bg-card/60 backdrop-blur-xl transition-colors hover:bg-[var(--hover-fill)] cursor-pointer flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-winblue/10 text-winblue flex items-center justify-center shrink-0">
+                      <Download size={20} />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-semibold text-base text-[var(--text-main)] flex items-center gap-2 flex-wrap">
+                        {t('settings_updates')}
+                        {updateFound && (
+                          <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-winblue/15 text-winblue">{t('update_badge_new')}</span>
+                        )}
+                      </span>
+                      <span className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">{t('settings_updates_sub')}</span>
+                    </div>
+                  </div>
+                  <ChevronRight size={16} className="text-[var(--text-muted)] shrink-0 rtl:rotate-180" />
+                </div>
+              )}
+
               {/* Modo leve: sem desfoque e brilhos, para aparelhos mais simples (com a configuração do aparelho) */}
               <div onClick={handleSettingRowClick} className="settings-list-row py-3 sm:py-3.5 px-4 sm:px-5 rounded-[32px] bg-card/60 backdrop-blur-xl transition-colors hover:bg-[var(--hover-fill)] cursor-pointer flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4 min-w-0">
@@ -1401,6 +1461,61 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </div>
               {/* Botões: no computador ficam na linha; no celular, só dentro da tela própria do ajuste */}
               <div className="max-md:hidden md:contents">{actionControls_version_label()}</div>
+              <ChevronRight size={16} className="md:hidden text-[var(--text-muted)] shrink-0 rtl:rotate-180" />
+            </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* SCREEN: SETTINGS - SISTEMA › ATUALIZAÇÕES */}
+      {activeScreen.id === 'settings-atualizacoes' && (
+        <motion.div key={activeScreen.id} variants={transicaoConteudo} initial="escondido" animate="visivel" exit="saindo" className="w-full flex flex-col">
+          <div className="mb-8 max-md:mb-0">
+            <h1 className="text-4xl md:text-5xl font-semibold text-[var(--text-main)] tracking-tight">{t('settings_updates')}</h1>
+          </div>
+
+          <div className="space-y-6">
+            <div className="space-y-2.5">
+              {/* Buscar ao abrir o app */}
+              <div onClick={handleSettingRowClick} className="settings-list-row py-3 sm:py-3.5 px-4 sm:px-5 rounded-[32px] bg-card/60 backdrop-blur-xl transition-colors hover:bg-[var(--hover-fill)] cursor-pointer flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-winblue/10 text-winblue flex items-center justify-center shrink-0">
+                    <Power size={20} />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-semibold text-base text-[var(--text-main)]">{t('update_on_start')}</span>
+                    <span className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">{t('update_on_start_sub')}</span>
+                  </div>
+                </div>
+                <SettingToggle checked={updatePrefs.buscarAoAbrir} onChange={(v) => setUpdatePrefs({ buscarAoAbrir: v })} />
+              </div>
+
+              {/* Atualizar sozinho: baixa em segundo plano e instala ao fechar o app */}
+              <div onClick={handleSettingRowClick} className="settings-list-row py-3 sm:py-3.5 px-4 sm:px-5 rounded-[32px] bg-card/60 backdrop-blur-xl transition-colors hover:bg-[var(--hover-fill)] cursor-pointer flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-winblue/10 text-winblue flex items-center justify-center shrink-0">
+                    <Download size={20} />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-semibold text-base text-[var(--text-main)]">{t('update_automatic')}</span>
+                    <span className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">{t('update_automatic_sub')}</span>
+                  </div>
+                </div>
+                <SettingToggle checked={updatePrefs.automatica} onChange={(v) => setUpdatePrefs({ automatica: v })} />
+              </div>
+
+              {/* Buscar agora (com o resultado da última busca) */}
+              <div data-setting-action="update_check" data-setting-title={t('update_check_now')} data-setting-subtitle={updateCheckSubtitle} onClick={handleSettingRowClick} className="settings-list-row py-3 sm:py-3.5 px-4 sm:px-5 rounded-[32px] bg-card/60 backdrop-blur-xl transition-colors hover:bg-[var(--hover-fill)] flex flex-row items-center justify-between gap-4"><div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-full bg-winblue/10 text-winblue flex items-center justify-center shrink-0">
+                    <RefreshCw size={20} />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="font-semibold text-base text-[var(--text-main)]">{t('update_check_now')}</span>
+                    <span className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">{updateCheckSubtitle}</span>
+                  </div>
+                </div>
+              <div className="max-md:hidden md:contents">{actionControls_update_check()}</div>
               <ChevronRight size={16} className="md:hidden text-[var(--text-muted)] shrink-0 rtl:rotate-180" />
             </div>
             </div>
