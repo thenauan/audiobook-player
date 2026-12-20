@@ -113,7 +113,8 @@ html.folha-aberta .casca { transform: translateY(calc(env(safe-area-inset-top) +
 .voltar-txt { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 40vw; margin-left: 6px; font-size: 15px; font-weight: 500;
   opacity: 1; filter: blur(0); transition: max-width var(--dur-morph) var(--mola-morph), margin var(--dur-morph) var(--mola-morph), opacity 0.14s 0.05s, filter 0.15s var(--fade); }
 [dir="rtl"] .voltar-txt { margin-left: 0; margin-right: 6px; }
-.recolhido .voltar { padding: 0 11px; }
+/* Recolhido: círculo de 44 px (15 + seta de 14 + 15) */
+.recolhido .voltar { padding: 0 15px; }
 .recolhido .voltar-txt { max-width: 0; opacity: 0; margin: 0; filter: blur(4px); transition: max-width var(--dur-morph) var(--mola-morph), margin var(--dur-morph) var(--mola-morph), opacity 0.08s, filter 0.15s var(--fade); }
 
 /* Título que ressurge centralizado no cabeçalho quando o título grande sai da tela */
@@ -246,8 +247,6 @@ html.folha-aberta .casca { transform: translateY(calc(env(safe-area-inset-top) +
 .envio { position: relative; isolation: isolate; overflow: hidden; padding: 14px 16px; border-radius: 24px; user-select: none;
   box-shadow: var(--sombra); }
 @keyframes card-entra { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
-.envio.saindo { animation: card-sai 0.2s var(--fade) both; }
-@keyframes card-sai { to { opacity: 0; transform: scale(0.95); } }
 .envio-fundo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; background: #fff; }
 @media (prefers-color-scheme: dark) { .envio-fundo { background: #03060c; } }
 .envio-linha { display: flex; align-items: center; gap: 14px; }
@@ -485,14 +484,24 @@ body.com-barra-grupos #tela-baixar .grupos { padding-inline-end: 24px; }
 
 /* ----- Página do audiobook (cópia da página do Player no celular, só para ver) ----- */
 .livro { cursor: pointer; }
-.pagina-livro { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overflow-x: clip; background: var(--fundo); -webkit-overflow-scrolling: touch;
+.pagina-livro { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overflow-x: clip; background: var(--fundo); transition: background-color 0.3s; -webkit-overflow-scrolling: touch;
   padding-bottom: calc(max(12px, env(safe-area-inset-bottom) - 12px) + 62px + 28px); animation: tela-entra var(--dur-snappy) var(--mola-snappy) backwards; }
 .pagina-livro.saindo { animation: livro-sai 0.25s var(--fade) forwards; }
 @keyframes livro-sai { to { opacity: 0; transform: translateX(28px); } }
 body.com-pagina-livro { overflow: hidden; }
 body.com-pagina-livro .barra-grupos { display: none; }
-.livro-cab { position: sticky; top: 0; z-index: 5; height: 0; padding: var(--cab-topo) var(--margem) 0; display: flex; }
-.livro-cab .voltar { position: relative; align-self: flex-start; }
+.livro-cab { position: fixed; top: 0; left: 0; right: 0; z-index: 93; padding: var(--cab-topo) var(--margem) 0; display: flex; align-items: center; justify-content: space-between;
+  pointer-events: none; animation: aparece 0.2s var(--fade); }
+.livro-cab > * { pointer-events: auto; }
+.livro-cab .cab-titulo { pointer-events: none; }
+.livro-cab.saindo { animation: livro-sai 0.25s var(--fade) forwards; }
+.livro-cab-baixar { text-decoration: none; opacity: 0; scale: 0.5; filter: blur(6px); pointer-events: none;
+  transition: opacity 0.14s var(--fade), scale 0.2s var(--fade), filter 0.14s var(--fade); }
+/* Surge com mola (como os botões do cabeçalho do app) quando o Baixar da capa sai de vista */
+.livro-cab.com-baixar .livro-cab-baixar { opacity: 1; scale: 1; filter: none; pointer-events: auto;
+  transition: opacity 0.18s var(--fade), scale var(--dur-bouncy) var(--mola-bouncy), filter 0.18s var(--fade); }
+.livro-cab-baixar.andando .icone { animation: baixando 1.1s ease-in-out infinite; }
+body.com-pagina-livro .topo-desfoque { z-index: 92; }
 /* Capa de ponta a ponta, esmaecendo na tela; desfoque no topo (cabeçalho legível) e na base (título e botões) */
 .livro-heroi { position: relative; height: min(150vw, 74dvh); }
 .livro-heroi-capa { position: absolute; inset: 0 0 -140px; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -527,11 +536,30 @@ body.com-pagina-livro .barra-grupos { display: none; }
 .sinopse { margin: 0; font-size: 14px; line-height: 1.625; white-space: pre-line; color: color-mix(in srgb, var(--texto) 90%, transparent);
   display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .sinopse.aberta { -webkit-line-clamp: unset; display: block; }
-.livro-info-lista { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
-.livro-info-lista dt { font-size: 12px; font-weight: 500; color: var(--suave); }
-.livro-info-lista dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+/* Informações: o grupo das telas do Player (vidro, cantos de 32 px) com uma linha por dado */
+.livro-info-lista { margin: 0; padding: 6px; border-radius: 32px; display: flex; flex-direction: column; gap: 2px;
+  background: rgb(255 255 255 / 0.19); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+@media (prefers-color-scheme: dark) { .livro-info-lista { background: rgb(28 28 32 / 0.26); } }
+.info-linha { min-height: 52px; display: flex; align-items: center; gap: 14px; padding: 8px 12px; }
+.info-icone { width: 40px; height: 40px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--azul-rgb), 0.1); color: var(--azul); }
+.info-icone .icone { width: 17px; height: 17px; }
+.info-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.info-texto dt { font-size: 12px; color: var(--suave); }
+.info-texto dd { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .capitulos { list-style: none; margin: 0 calc(-1 * var(--margem)); padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .capitulos li { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 18px; }
 .cap-num { width: 24px; flex: none; text-align: center; font-size: 12px; color: var(--suave); }
 .cap-titulo { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .cap-dur { flex: none; font-size: 12px; color: var(--suave); }
+
+/* Sinopse completa: como a tela do Player (título grande e o texto em 20 px) */
+.pagina-sinopse { z-index: 94; }
+.sinopse-corpo { max-width: 720px; margin: 0 auto; padding: calc(var(--cab-topo) + 60px) var(--margem) 0; }
+.sinopse-corpo .titulo-tela { margin: 0 0 32px; }
+.sinopse-inteira { margin: 0; font-size: 20px; line-height: 1.625; white-space: pre-line; color: color-mix(in srgb, var(--texto) 90%, transparent); }
+.cab-vazio { width: 44px; flex: none; }
+.livro-cab.por-tras { opacity: 0; pointer-events: none; transition: opacity 0.15s var(--fade); }
+/* Com a sinopse aberta: página (94) < desfoque do topo (95) < cabeçalho dela (96) */
+body.com-sinopse .topo-desfoque { z-index: 95; }
+.livro-cab.cab-sinopse { z-index: 96; }

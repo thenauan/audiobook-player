@@ -7,6 +7,7 @@
 
   var TEXTOS = {
     pt: {
+      d_sinopse_de: 'Sinopse de {t}',
       d_sinopse: 'Sinopse', d_ler_sinopse: 'Ler sinopse completa', d_menos: 'Mostrar menos', d_capitulos: 'Capítulos', d_narrado: 'Narrado por', d_info: 'Informações', d_idioma: 'Idioma', d_formato: 'Formato', d_tamanho: 'Tamanho', d_adicionado: 'Adicionado em', d_baixar: 'Baixar', d_baixado: 'Baixado', d_carregando: 'Carregando…', d_erro: 'Não deu para abrir este audiobook.', d_voltar: 'Baixar do PC', d_genero: 'Gênero', d_ano: 'Ano', d_duracao: 'Duração',
       ord_longos: 'Mais longos', ord_curtos: 'Mais curtos', ord_menor: 'Menor tamanho (MB)', dur_20: 'Mais de 20 h', dur_10: '10 a 20 h', dur_5: '5 a 10 h', dur_menos: 'Até 5 h', dur_sem: 'Sem duração',
       ordenar_por: 'Ordenar por', ord_az: 'Título (A-Z)', ord_za: 'Título (Z-A)', ord_autor: 'Autor (A-Z)', ord_recentes: 'Adicionados recentemente', ord_tamanho: 'Maior tamanho (MB)',
@@ -50,6 +51,7 @@
       dica_android: 'No Android, o arquivo baixado vai para a pasta Downloads. No Player, toque em Adicionar e escolha o arquivo de lá.',
     },
     en: {
+      d_sinopse_de: 'Synopsis of {t}',
       d_sinopse: 'Synopsis', d_ler_sinopse: 'Read full synopsis', d_menos: 'Show less', d_capitulos: 'Chapters', d_narrado: 'Narrated by', d_info: 'Information', d_idioma: 'Language', d_formato: 'Format', d_tamanho: 'Size', d_adicionado: 'Added on', d_baixar: 'Download', d_baixado: 'Downloaded', d_carregando: 'Loading…', d_erro: "Couldn't open this audiobook.", d_voltar: 'Download from PC', d_genero: 'Genre', d_ano: 'Year', d_duracao: 'Length',
       ord_longos: 'Longest', ord_curtos: 'Shortest', ord_menor: 'Smallest', dur_20: 'Over 20 h', dur_10: '10 to 20 h', dur_5: '5 to 10 h', dur_menos: 'Up to 5 h', dur_sem: 'No length',
       ordenar_por: 'Sort by', ord_az: 'Title (A-Z)', ord_za: 'Title (Z-A)', ord_autor: 'Author (A-Z)', ord_recentes: 'Recently added', ord_tamanho: 'Largest',
@@ -93,6 +95,7 @@
       dica_android: 'On Android, downloads go to the Downloads folder. In the Player, tap Add and pick the file from there.',
     },
     es: {
+      d_sinopse_de: 'Sinopsis de {t}',
       d_sinopse: 'Sinopsis', d_ler_sinopse: 'Leer sinopsis completa', d_menos: 'Mostrar menos', d_capitulos: 'Capítulos', d_narrado: 'Narrado por', d_info: 'Información', d_idioma: 'Idioma', d_formato: 'Formato', d_tamanho: 'Tamaño', d_adicionado: 'Añadido el', d_baixar: 'Descargar', d_baixado: 'Descargado', d_carregando: 'Cargando…', d_erro: 'No se pudo abrir este audiolibro.', d_voltar: 'Descargar del PC', d_genero: 'Género', d_ano: 'Año', d_duracao: 'Duración',
       ord_longos: 'Más largos', ord_curtos: 'Más cortos', ord_menor: 'Menor tamaño', dur_20: 'Más de 20 h', dur_10: '10 a 20 h', dur_5: '5 a 10 h', dur_menos: 'Hasta 5 h', dur_sem: 'Sin duración',
       ordenar_por: 'Ordenar por', ord_az: 'Título (A-Z)', ord_za: 'Título (Z-A)', ord_autor: 'Autor (A-Z)', ord_recentes: 'Añadidos recientemente', ord_tamanho: 'Mayor tamaño',
@@ -136,6 +139,7 @@
       dica_android: 'En Android, las descargas van a la carpeta Descargas. En el Player, toca Añadir y elige el archivo.',
     },
     ru: {
+      d_sinopse_de: 'Описание {t}',
       d_sinopse: 'Описание', d_ler_sinopse: 'Читать полностью', d_menos: 'Свернуть', d_capitulos: 'Главы', d_narrado: 'Читает', d_info: 'Информация', d_idioma: 'Язык', d_formato: 'Формат', d_tamanho: 'Размер', d_adicionado: 'Добавлено', d_baixar: 'Скачать', d_baixado: 'Скачано', d_carregando: 'Загрузка…', d_erro: 'Не удалось открыть эту аудиокнигу.', d_voltar: 'Скачать с ПК', d_genero: 'Жанр', d_ano: 'Год', d_duracao: 'Длительность',
       ord_longos: 'Самые длинные', ord_curtos: 'Самые короткие', ord_menor: 'Самые маленькие', dur_20: 'Больше 20 ч', dur_10: 'От 10 до 20 ч', dur_5: 'От 5 до 10 ч', dur_menos: 'До 5 ч', dur_sem: 'Без длительности',
       ordenar_por: 'Сортировка по', ord_az: 'Название (А-Я)', ord_za: 'Название (Я-А)', ord_autor: 'Автор (А-Я)', ord_recentes: 'Недавно добавленные', ord_tamanho: 'Самые большие',
@@ -179,6 +183,7 @@
       dica_android: 'На Android загрузки попадают в папку «Загрузки». В Player нажмите «Добавить» и выберите файл.',
     },
     ar: {
+      d_sinopse_de: 'ملخص {t}',
       d_sinopse: 'الملخص', d_ler_sinopse: 'قراءة الملخص كاملًا', d_menos: 'عرض أقل', d_capitulos: 'الفصول', d_narrado: 'بصوت', d_info: 'معلومات', d_idioma: 'اللغة', d_formato: 'الصيغة', d_tamanho: 'الحجم', d_adicionado: 'أُضيف في', d_baixar: 'تنزيل', d_baixado: 'تم التنزيل', d_carregando: 'جارٍ التحميل…', d_erro: 'تعذّر فتح هذا الكتاب الصوتي.', d_voltar: 'التنزيل من الحاسوب', d_genero: 'النوع', d_ano: 'السنة', d_duracao: 'المدة',
       ord_longos: 'الأطول', ord_curtos: 'الأقصر', ord_menor: 'الأصغر حجمًا', dur_20: 'أكثر من 20 ساعة', dur_10: 'من 10 إلى 20 ساعة', dur_5: 'من 5 إلى 10 ساعات', dur_menos: 'حتى 5 ساعات', dur_sem: 'بدون مدة',
       ordenar_por: 'ترتيب حسب', ord_az: 'العنوان (أ - ي)', ord_za: 'العنوان (ي - أ)', ord_autor: 'المؤلف (أ - ي)', ord_recentes: 'المضافة حديثًا', ord_tamanho: 'الأكبر حجمًا',
@@ -266,6 +271,13 @@
     // Monitor com seta para cima (enviar para o PC) e para baixo (baixar do PC): monitor-up / monitor-down do lucide
     pcEnviar: ['m9 10 3-3 3 3', 'M12 13V7', 'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2', 'M12 17v4', 'M8 21h8'],
     pcBaixar: ['M12 13V7', 'm15 10-3 3-3-3', 'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2', 'M12 17v4', 'M8 21h8'],
+    // Ícones das informações do audiobook (os mesmos do Player: lucide)
+    fone: ['M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3'],
+    tipo: ['M4 7V4h16v3', 'M9 20h6', 'M12 4v16'],
+    globo: ['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20', 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20', 'M2 12h20'],
+    listaMusica: ['M21 15V6', 'M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z', 'M12 12H3', 'M16 6H3', 'M12 18H3'],
+    arquivoAudio: ['M17.5 22h.5a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3', 'M14 2v4a2 2 0 0 0 2 2h4', 'M2 19a2 2 0 1 1 4 0v1a2 2 0 1 1-4 0v-4a6 6 0 0 1 12 0v4a2 2 0 1 1-4 0v-1a2 2 0 1 1 4 0'],
+    calendarioMais: ['M8 2v4', 'M16 2v4', 'M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8', 'M3 10h18', 'M16 19h6', 'M19 16v6'],
     musica: ['M9 18V5l12-2v13', 'M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6', 'M18 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6'],
   };
   var ESPELHA = { voltar: 1, seta: 1 };
@@ -1321,12 +1333,24 @@
   })();
   window.addEventListener('popstate', function () {
     if (!el('folha').hidden) { fecharFolha(true); return; }
+    if (paginaSinopse) { fecharSinopse(); return; }
     if (paginaLivro) fecharLivro(true);
   });
 
   // ----- Página do audiobook (como a do Player, só para ver): capa de ponta a ponta com título, autor e dados; o
   // botão Baixar no lugar de Ouvir; sinopse; informações; capítulos sem tocar -----
   var paginaLivro = null;
+  function paraHsl(hex) {
+    var r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, h = 0, sat = 0;
+    if (max !== min) {
+      var d = max - min;
+      sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h *= 60;
+    }
+    return [Math.round(h), Math.round(sat * 100), Math.round(l * 100)];
+  }
   function duracaoCap(seg) {
     seg = Math.round(seg || 0);
     var h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), x = seg % 60;
@@ -1348,7 +1372,21 @@
     volta.setAttribute('aria-label', t('d_voltar'));
     volta.addEventListener('click', function () { history.back(); });
     cab.appendChild(volta);
-    pg.appendChild(cab);
+    // Título que surge no centro do cabeçalho quando o título grande sai da tela (como no Player)
+    var tituloCab = criar('div', 'cab-titulo');
+    tituloCab.setAttribute('aria-hidden', 'true');
+    tituloCab.appendChild(criar('h2', '', l.titulo));
+    cab.appendChild(tituloCab);
+    // À direita: baixar
+    var btCab = criar('a', 'redondo azul livro-cab-baixar');
+    btCab.href = '/api/arquivo/' + encodeURIComponent(l.id);
+    btCab.setAttribute('download', '');
+    btCab.setAttribute('aria-label', t('d_baixar'));
+    btCab.title = t('d_baixar');
+    cab.appendChild(btCab);
+    // O cabeçalho fica fora da página (por cima do desfoque do topo, que fica por cima do conteúdo)
+    document.body.appendChild(cab);
+    pg._cab = cab;
     // Capa de ponta a ponta
     var heroi = criar('div', 'livro-heroi');
     var camadas = criar('div', 'livro-heroi-capa');
@@ -1373,6 +1411,9 @@
     bt.setAttribute('download', '');
     function pintarBt() {
       var e = baixados[l.id];
+      btCab.textContent = '';
+      btCab.appendChild(icone(e === 'ok' ? 'feito' : 'baixar'));
+      btCab.classList.toggle('andando', e === 'baixando');
       bt.textContent = '';
       bt.appendChild(icone(e === 'ok' ? 'feito' : 'baixar'));
       bt.appendChild(criar('span', '', e === 'ok' ? t('d_baixado') : t('d_baixar')));
@@ -1380,6 +1421,7 @@
     }
     pintarBt();
     bt.addEventListener('click', function () { marcarBaixado(l.id, null); pintarBt(); });
+    btCab.addEventListener('click', function () { marcarBaixado(l.id, null); pintarBt(); });
     pg._pintar = pintarBt;
     var botoes = criar('div', 'heroi-botoes');
     botoes.appendChild(bt);
@@ -1393,7 +1435,37 @@
     document.body.appendChild(pg);
     document.body.classList.add('com-pagina-livro');
     history.pushState({ livro: l.id }, '', '#livro');
-    pg.addEventListener('scroll', function () { cab.classList.toggle('recolhido', pg.scrollTop > 40); }, { passive: true });
+    // Rolando: o desfoque do topo aparece, o voltar vira só a seta e o título surge no centro (como no Player)
+    var tituloGrande = info.querySelector('h2');
+    pg.addEventListener('scroll', function () {
+      var y = pg.scrollTop;
+      el('topo-desfoque').style.setProperty('--desfoque', String(Math.min(1, Math.max(0, y / 28))));
+      var topoCab = parseFloat(getComputedStyle(cab).paddingTop) || 20;
+      var passou = tituloGrande.getBoundingClientRect().bottom < topoCab + 44;
+      if (cab.classList.contains('recolhido') && !passou) {
+        tituloCab.classList.add('saindo');
+        setTimeout(function () { if (!cab.classList.contains('recolhido')) tituloCab.classList.remove('saindo'); }, 200);
+      } else if (passou) tituloCab.classList.remove('saindo');
+      cab.classList.toggle('recolhido', passou);
+      cab.classList.toggle('rolou', y > 40);
+      // O baixar do cabeçalho só aparece quando o "Baixar" da capa já passou por baixo do cabeçalho
+      var sumiu = bt.getBoundingClientRect().bottom < topoCab + 44;
+      if (sumiu !== cab.classList.contains('com-baixar')) cab.classList.toggle('com-baixar', sumiu);
+    }, { passive: true });
+    // Cor de destaque da capa, como no Player (botões, ícones e a barra de abas)
+    if (window.PlayerMetadados && window.PlayerMetadados.destaqueDoLivro) {
+      var escuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      window.PlayerMetadados.destaqueDoLivro(srcPequena || null, l.titulo, l.autor, escuro).then(function (d) {
+        if (paginaLivro !== pg || !d) return;
+        document.documentElement.style.setProperty('--azul', d.hex);
+        document.documentElement.style.setProperty('--azul-rgb', d.rgb);
+        // Fundo da página: a cor da capa em tom escuro (ou claro), como no Player; o desfoque do topo usa o mesmo tom
+        var hsl = paraHsl(d.hex);
+        var tinta = escuro ? 'hsl(' + hsl[0] + ', ' + Math.min(55, hsl[1] * 0.7) + '%, 13%)' : 'hsl(' + hsl[0] + ', ' + Math.min(60, hsl[1] * 0.6) + '%, 90%)';
+        pg.style.backgroundColor = tinta;
+        document.documentElement.style.setProperty('--bg-mica', tinta);
+      }).catch(function () {});
+    }
     fetch('/api/livro/' + encodeURIComponent(l.id), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
       if (paginaLivro !== pg) return;
       aviso.remove();
@@ -1410,23 +1482,37 @@
         corpo.appendChild(sec);
         requestAnimationFrame(function () {
           if (txt.scrollHeight <= txt.clientHeight + 2) return;
+          // Como no Player: abre a tela "Sinopse de …" com o texto inteiro
           var mais = criar('button', 'ler-mais');
           mais.type = 'button';
-          function rotulo() { mais.textContent = ''; mais.appendChild(criar('span', '', txt.classList.contains('aberta') ? t('d_menos') : t('d_ler_sinopse'))); mais.appendChild(icone(txt.classList.contains('aberta') ? 'voltar' : 'seta')); }
-          rotulo();
-          mais.addEventListener('click', function () { txt.classList.toggle('aberta'); rotulo(); });
+          mais.appendChild(criar('span', '', t('d_ler_sinopse')));
+          mais.appendChild(icone('seta'));
+          mais.addEventListener('click', function () { abrirSinopse(l.titulo, d.sinopse.trim(), pg); });
           topo.appendChild(mais);
         });
       }
       // Informações
-      var linhas = [[t('d_narrado'), d.narrador], [t('d_genero'), d.genero || l.genero], [t('d_ano'), d.ano], [t('d_duracao'), d.duracao || duracaoTxt(l.duracao)],
-        [t('d_idioma'), l.idioma], [t('d_formato'), l.formato], [t('d_tamanho'), tamanho(l.tamanho)],
-        [t('d_adicionado'), l.adicionado ? new Date(l.adicionado).toLocaleDateString(idioma, { day: 'numeric', month: 'long', year: 'numeric' }) : '']].filter(function (x) { return x[1]; });
+      // Como o pop-up de informações do Player: ícone em círculo na cor de destaque, rótulo e valor
+      var linhas = [['tipo', t('d_genero'), d.genero || l.genero], ['fone', t('d_narrado'), d.narrador], ['globo', t('d_idioma'), l.idioma],
+        ['calendario', t('d_ano'), d.ano], ['relogio', t('d_duracao'), d.duracao || duracaoTxt(l.duracao)],
+        ['listaMusica', t('d_capitulos'), d.capitulos && d.capitulos.length ? String(d.capitulos.length) : ''],
+        ['disco', t('d_tamanho'), tamanho(l.tamanho)], ['arquivoAudio', t('d_formato'), l.formato],
+        ['calendarioMais', t('d_adicionado'), l.adicionado ? new Date(l.adicionado).toLocaleDateString(idioma, { day: 'numeric', month: 'long', year: 'numeric' }) : '']].filter(function (x) { return x[2]; });
       if (linhas.length) {
         var si = criar('section', 'livro-secao');
         si.appendChild(criar('h2', '', t('d_info')));
         var dl = criar('dl', 'livro-info-lista');
-        linhas.forEach(function (x) { var li = criar('div'); li.appendChild(criar('dt', '', x[0])); li.appendChild(criar('dd', '', x[1])); dl.appendChild(li); });
+        linhas.forEach(function (x) {
+          var li = criar('div', 'info-linha');
+          var ic = criar('span', 'info-icone');
+          ic.appendChild(icone(x[0]));
+          li.appendChild(ic);
+          var txt = criar('span', 'info-texto');
+          txt.appendChild(criar('dt', '', x[1]));
+          txt.appendChild(criar('dd', '', x[2]));
+          li.appendChild(txt);
+          dl.appendChild(li);
+        });
         si.appendChild(dl);
         corpo.appendChild(si);
       }
@@ -1447,11 +1533,75 @@
       }
     }).catch(function () { if (paginaLivro === pg) aviso.textContent = t('d_erro'); });
   }
+  // ----- Sinopse completa (tela própria, como no Player): título grande "Sinopse de …" e o texto inteiro; o voltar
+  // leva o nome do livro; mesma cor de fundo da página do livro -----
+  var paginaSinopse = null;
+  function abrirSinopse(titulo, texto, pgLivro) {
+    var pg = criar('div', 'pagina-livro pagina-sinopse');
+    pg.setAttribute('role', 'dialog');
+    pg.style.backgroundColor = pgLivro.style.backgroundColor;
+    var cab = criar('div', 'livro-cab');
+    var volta = criar('button', 'voltar');
+    volta.type = 'button';
+    volta.appendChild(icone('voltar'));
+    volta.appendChild(criar('span', 'voltar-txt', titulo));
+    volta.setAttribute('aria-label', titulo);
+    volta.addEventListener('click', function () { history.back(); });
+    cab.appendChild(volta);
+    var nome = t('d_sinopse_de').replace('{t}', titulo);
+    var tituloCab = criar('div', 'cab-titulo');
+    tituloCab.setAttribute('aria-hidden', 'true');
+    tituloCab.appendChild(criar('h2', '', nome));
+    cab.appendChild(tituloCab);
+    cab.appendChild(criar('span', 'cab-vazio'));
+    var corpo = criar('div', 'sinopse-corpo');
+    var h1 = criar('h1', 'titulo-tela', nome);
+    corpo.appendChild(h1);
+    corpo.appendChild(criar('p', 'sinopse-inteira', texto));
+    pg.appendChild(corpo);
+    cab.classList.add('cab-sinopse');
+    document.body.appendChild(pg);
+    document.body.appendChild(cab);
+    document.body.classList.add('com-sinopse');
+    if (pgLivro._cab) pgLivro._cab.classList.add('por-tras');
+    pg._cab = cab;
+    paginaSinopse = pg;
+    history.pushState({ sinopse: 1 }, '', '#sinopse');
+    el('topo-desfoque').style.setProperty('--desfoque', '0');
+    pg.addEventListener('scroll', function () {
+      el('topo-desfoque').style.setProperty('--desfoque', String(Math.min(1, Math.max(0, pg.scrollTop / 28))));
+      var topoCab = parseFloat(getComputedStyle(cab).paddingTop) || 20;
+      var passou = h1.getBoundingClientRect().bottom < topoCab + 44;
+      if (cab.classList.contains('recolhido') && !passou) {
+        tituloCab.classList.add('saindo');
+        setTimeout(function () { if (!cab.classList.contains('recolhido')) tituloCab.classList.remove('saindo'); }, 200);
+      } else if (passou) tituloCab.classList.remove('saindo');
+      cab.classList.toggle('recolhido', passou);
+    }, { passive: true });
+  }
+  function fecharSinopse() {
+    var pg = paginaSinopse;
+    if (!pg) return;
+    paginaSinopse = null;
+    document.body.classList.remove('com-sinopse');
+    pg.classList.add('saindo');
+    pg._cab.classList.add('saindo');
+    setTimeout(function () { pg.remove(); pg._cab.remove(); }, 260);
+    if (paginaLivro) {
+      if (paginaLivro._cab) paginaLivro._cab.classList.remove('por-tras');
+      paginaLivro.dispatchEvent(new Event('scroll'));
+    }
+  }
   function fecharLivro(peloHistorico) {
     var pg = paginaLivro;
     if (!pg) return;
     paginaLivro = null;
     document.body.classList.remove('com-pagina-livro');
+    document.documentElement.style.removeProperty('--azul');
+    document.documentElement.style.removeProperty('--azul-rgb');
+    document.documentElement.style.removeProperty('--bg-mica');
+    if (pg._cab) { var cabSai = pg._cab; cabSai.classList.add('saindo'); setTimeout(function () { cabSai.remove(); }, 260); }
+    aoRolar();
     pg.classList.add('saindo');
     setTimeout(function () { pg.remove(); }, 260);
     if (!peloHistorico) history.back();
@@ -1631,8 +1781,12 @@
   function tirar(item) {
     if (item.xhr) { try { item.xhr.abort(); } catch (e) {} }
     itens = itens.filter(function (i) { return i !== item; });
-    item.li.classList.add('saindo');
-    setTimeout(function () { item.li.remove(); }, 200);
+    // Sai encolhendo até sumir, rápido; ao mesmo tempo o espaço fecha e os de baixo sobem suavemente
+    var li = item.li, ocupa = li.offsetHeight + 16;
+    li.style.pointerEvents = 'none';
+    li.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.4)', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+    li.animate([{ marginBottom: '0px' }, { marginBottom: -ocupa + 'px' }], { duration: 260, easing: 'cubic-bezier(0.3, 0, 0.2, 1)', fill: 'forwards' })
+      .onfinish = function () { li.remove(); };
     if (enviando === item) { enviando = null; proximoEnvio(); }
     atualizarCabecalho();
   }

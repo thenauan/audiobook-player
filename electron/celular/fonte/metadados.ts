@@ -3,7 +3,7 @@
 // da capa com a mesma paleta do app. Os tons do fundo e da barra de progresso são os dos cards do Estúdio
 // (BookStudio, src/lib/covers.ts: hexToHsl, hslToHex, getCoverAmbientTones e getCoverProgressStyle), copiados aqui.
 import { parseAudioMetadata } from '../../../src/audio/audioMetadata';
-import { extractCoverPalette } from '../../../src/lib/coverArt';
+import { extractCoverPalette, getBookHighlightTheme, getGenericCoverColor } from '../../../src/lib/coverArt';
 
 function hexToHsl(hex: string): { h: number; s: number; l: number } {
   const c = hex.replace('#', '');
@@ -95,4 +95,11 @@ async function lerAudiobook(file: File) {
   return { titulo: m.title, autor: m.author, capa: m.cover, cor };
 }
 
-(window as unknown as Record<string, unknown>).PlayerMetadados = { lerAudiobook, getCoverAmbientTones, getCoverProgressStyle };
+// Cor de destaque de uma página de audiobook, como no Player: a cor da capa ajustada para o tema (ou a cor da capa
+// genérica, sem capa)
+async function destaqueDoLivro(capa: string | null, titulo: string, autor: string, escuro: boolean) {
+  const bruta = (capa ? await corDaCapa(capa) : null) || getGenericCoverColor(undefined, titulo, autor);
+  return getBookHighlightTheme(bruta, escuro);
+}
+
+(window as unknown as Record<string, unknown>).PlayerMetadados = { lerAudiobook, getCoverAmbientTones, getCoverProgressStyle, destaqueDoLivro };
