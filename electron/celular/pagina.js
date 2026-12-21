@@ -342,13 +342,14 @@
   // As cores em movimento, com a borda sumindo no fundo num contorno que muda de forma o tempo todo. Sem envios ocupa a
   // tela (com 16 px de margem); com envios sobe e vira uma faixa no topo. Tudo numa tela pequena (1/5), ampliada.
   var luz = (function () {
-    var S = 1 / 5, INSET = 88, SWING = 40, BLUR = 15, FRAMES = 6, DUR = 22, MOLA = { k: 320, c: 34 };
+    var S = 1 / 5, INSET = 88, SWING = 40, BLUR = 22, FRAMES = 6, DUR = 22, MOLA = { k: 320, c: 34 };
     var ORBS = [
       { cor: '--orb-claro', top: -0.3, left: -0.15, w: 0.7, x: [-0.06, 0.22, -0.1, -0.06], y: [-0.08, 0.18, -0.12, -0.08], scale: [1, 1.25, 0.95, 1], dur: 18 },
       { cor: '--orb-escuro', top: -0.2, right: -0.18, w: 0.62, x: [0.1, -0.2, 0.12, 0.1], y: [0.06, -0.14, 0.14, 0.06], scale: [1.1, 0.9, 1.2, 1.1], dur: 22 },
       { cor: '--orb-roxo', bottom: -0.35, left: 0.18, w: 0.66, x: [-0.08, 0.18, -0.16, -0.08], y: [0.1, -0.12, 0.06, 0.1], scale: [1, 1.18, 0.92, 1], dur: 26 },
       { cor: '--orb-medio', top: 0.1, left: 0.38, w: 0.48, x: [0, -0.18, 0.14, 0], y: [-0.06, 0.12, -0.1, -0.06], scale: [1, 0.9, 1.15, 1], dur: 24 },
-      { cor: '--orb-preto', bottom: -0.25, right: -0.12, w: 0.46, x: [0.06, -0.12, 0.1, 0.06], y: [0.08, -0.1, 0.04, 0.08], scale: [1, 1.12, 0.94, 1], dur: 30 },
+      // A mancha neutra (preta no escuro, branca no claro) fica no meio das cores
+      { cor: '--orb-preto', top: 0.27, left: 0.27, w: 0.46, x: [0.06, -0.12, 0.1, 0.06], y: [0.08, -0.1, 0.04, 0.08], scale: [1, 1.12, 0.94, 1], dur: 30 },
       { cor: '--orb-lilas', top: 0.45, left: -0.2, w: 0.5, x: [0.04, 0.16, -0.08, 0.04], y: [0, -0.14, 0.1, 0], scale: [1, 1.1, 0.9, 1], dur: 28 },
     ];
     var ALPHA = 0.38, ORB_BLUR = 90;
@@ -370,7 +371,7 @@
       for (var f = 0; f < FRAMES; f++) {
         var d = [], k = [];
         for (var j = 0; j < PONTOS; j++) d.push(rnd() * 2 - 1);
-        for (var j2 = 0; j2 < PONTOS; j2++) k.push(0.12 + rnd() * 0.16);
+        for (var j2 = 0; j2 < PONTOS; j2++) k.push(0.2 + rnd() * 0.08); // curvas mais cheias: sem bicos
         out.push({ d: d, k: k });
       }
       return out;
@@ -385,7 +386,8 @@
       function lado(x0, y0, x1, y1, nx, ny, n) {
         for (var j = 0; j < n; j++) {
           var x = x0 + ((x1 - x0) * j) / n, y = y0 + ((y1 - y0) * j) / n, canto = j === 0, q = pts.length;
-          var desloca = function (v) { var dd = v * SW * (canto ? 1.25 : 1); return canto && dd < 0 ? dd - SW * 0.9 : dd; };
+          // Os cantos sempre se recolhem (nunca saem como uma ponta): as quinas ficam arredondadas e fluidas
+          var desloca = function (v) { return canto ? -(Math.abs(v) * 0.6 + 1.1) * SW : v * SW; };
           var d = desloca(A.d[q]) * (1 - f) + desloca(B.d[q]) * f;
           pts.push([x + d * (canto ? (x < w / 2 ? -0.7071 : 0.7071) : nx), y + d * (canto ? (y < h / 2 ? -0.7071 : 0.7071) : ny)]);
         }

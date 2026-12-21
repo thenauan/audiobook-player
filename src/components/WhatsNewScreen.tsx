@@ -13,6 +13,13 @@ import { AmbientBackground } from './AmbientBackground';
 type Notes = Record<SupportedLanguage, string[]>;
 
 const RELEASE_NOTES: Record<string, Notes> = {
+  '1.0.42': {
+    pt: ['Celular pelo Wi-Fi: a luz de Enviar para o PC tem quinas arredondadas e uma mancha branca no tema claro (preta no escuro) no meio das cores'],
+    en: ['Phone over Wi-Fi: the Send to PC light has rounded corners and a white patch in light mode (black in dark mode) in the middle of the colors'],
+    es: ['Móvil por Wi-Fi: la luz de Enviar al PC tiene esquinas redondeadas y una mancha blanca en el tema claro (negra en el oscuro) en medio de los colores'],
+    ru: ['Телефон по Wi-Fi: у свечения «Отправить на ПК» скруглённые углы, а в середине цветов — белое пятно в светлой теме (чёрное в тёмной)'],
+    ar: ['الهاتف عبر Wi-Fi: ضوء الإرسال إلى الحاسوب بزوايا مستديرة وبقعة بيضاء في الوضع الفاتح (سوداء في الداكن) وسط الألوان'],
+  },
   '1.0.41': {
     pt: ['Celular pelo Wi-Fi: a lista de Baixar do PC se atualiza sozinha quando a biblioteca do computador muda, e o menu de opções ganhou Atualizar', 'Celular pelo Wi-Fi: luz de Enviar para o PC centralizada e nítida também no Safari, e os itens saem da lista antes de a luz crescer'],
     en: ['Phone over Wi-Fi: the Download from PC list updates by itself when the computer library changes, and the options menu has Refresh', 'Phone over Wi-Fi: the Send to PC light is centered and sharp in Safari too, and items leave the list before the light grows'],
