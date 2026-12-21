@@ -130,10 +130,6 @@ function criarCelular({ app, getWindow }) {
   }
   const json = (res, status, dados) => enviar(res, status, JSON.stringify(dados), 'application/json; charset=utf-8');
   let idiomaApp = '';
-  // Páginas abertas no celular que querem saber quando a biblioteca do computador muda (Server-Sent Events)
-  const ouvintes = new Set();
-  let assinaturaLista = '';
-  function avisarMudanca() { for (const r of ouvintes) { try { r.write('data: lista\n\n'); } catch { ouvintes.delete(r); } } }
   // Pedidos de detalhes de um livro à janela: número -> responder(dados)
   const pedidos = new Map();
   let ultimoPedido = 0;
@@ -286,14 +282,6 @@ function criarCelular({ app, getWindow }) {
     if (metodo === 'GET' && rota === '/pagina.js') return arquivoPagina(res, 'pagina.js', 'text/javascript; charset=utf-8');
     if (metodo === 'GET' && rota === '/metadados.js') return arquivoPagina(res, 'metadados.js', 'text/javascript; charset=utf-8');
 
-    if (metodo === 'GET' && rota === '/api/eventos') {
-      res.writeHead(200, { ...CABECALHOS, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
-      res.write('retry: 4000\n\n');
-      ouvintes.add(res);
-      const pulso = setInterval(() => { try { res.write(': pulso\n\n'); } catch { /* fechou */ } }, 25000);
-      req.on('close', () => { clearInterval(pulso); ouvintes.delete(res); });
-      return;
-    }
     if (metodo === 'GET' && rota === '/api/downloads') {
       const estados = {};
       for (const [id, d] of downloads) estados[id] = { estado: d.estado, vez: d.vez };
@@ -370,8 +358,6 @@ function criarCelular({ app, getWindow }) {
       });
   }
   function desligar() {
-    for (const r of ouvintes) { try { r.end(); } catch { /* já fechou */ } }
-    ouvintes.clear();
     if (servidor) {
       servidor.close();
       servidor.closeAllConnections?.();
@@ -409,9 +395,6 @@ function criarCelular({ app, getWindow }) {
         nova.set(id, { titulo: String(l.titulo || '').slice(0, 300), autor: String(l.autor || '').slice(0, 300), caminho, capa, genero: String(l.genero || '').slice(0, 80), idioma: String(l.idioma || '').slice(0, 60), adicionado: Number(l.adicionado) || 0, duracao: Math.max(0, Number(l.duracao) || 0) });
       }
       livros = nova;
-      // Mudou algo que o celular mostra: avisa as páginas abertas para atualizarem a lista
-      const assinatura = JSON.stringify([...nova].map(([id, l]) => [id, l.titulo, l.autor, l.caminho, l.capa.length, l.genero, l.idioma, l.adicionado, l.duracao]));
-      if (assinatura !== assinaturaLista) { const primeira = !assinaturaLista; assinaturaLista = assinatura; if (!primeira) avisarMudanca(); }
       return true;
     });
     // A janela responde um pedido de detalhes (só texto e uma imagem em data URL, com limites)

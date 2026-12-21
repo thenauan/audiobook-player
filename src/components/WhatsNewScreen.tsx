@@ -13,13 +13,6 @@ import { AmbientBackground } from './AmbientBackground';
 type Notes = Record<SupportedLanguage, string[]>;
 
 const RELEASE_NOTES: Record<string, Notes> = {
-  '1.0.41': {
-    pt: ['Celular pelo Wi-Fi: a lista de Baixar do PC se atualiza sozinha quando a biblioteca do computador muda, e o menu de opções ganhou Atualizar', 'Celular pelo Wi-Fi: luz de Enviar para o PC centralizada e nítida também no Safari, e os itens saem da lista antes de a luz crescer'],
-    en: ['Phone over Wi-Fi: the Download from PC list updates by itself when the computer library changes, and the options menu has Refresh', 'Phone over Wi-Fi: the Send to PC light is centered and sharp in Safari too, and items leave the list before the light grows'],
-    es: ['Móvil por Wi-Fi: la lista de Descargar del PC se actualiza sola cuando cambia la biblioteca del ordenador, y el menú de opciones tiene Actualizar', 'Móvil por Wi-Fi: la luz de Enviar al PC está centrada y nítida también en Safari, y los elementos salen de la lista antes de que la luz crezca'],
-    ru: ['Телефон по Wi-Fi: список «Скачать с ПК» обновляется сам, когда меняется библиотека компьютера, а в меню параметров появилось «Обновить»', 'Телефон по Wi-Fi: свечение «Отправить на ПК» по центру и чёткое и в Safari, а элементы уходят из списка до того, как свечение вырастет'],
-    ar: ['الهاتف عبر Wi-Fi: تتحدّث قائمة التنزيل من الحاسوب تلقائيًا عندما تتغيّر مكتبة الحاسوب، وأصبح في قائمة الخيارات تحديث', 'الهاتف عبر Wi-Fi: ضوء الإرسال إلى الحاسوب في الوسط وواضح في Safari أيضًا، وتخرج العناصر من القائمة قبل أن يكبر الضوء'],
-  },
   '1.0.40': {
     pt: ['Início com a biblioteca vazia: as sugestões do Explorar aparecem logo abaixo do botão de adicionar audiobooks, carregadas da internet'],
     en: ['Home with an empty library: Explore suggestions show up right below the add audiobooks button, loaded from the internet'],
