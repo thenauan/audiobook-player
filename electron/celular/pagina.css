@@ -172,7 +172,9 @@ html.folha-aberta .casca { transform: translateY(calc(env(safe-area-inset-top) +
 .opcao-menu { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 20px; text-align: start;
   font-size: 16px; font-weight: 500; color: var(--texto); transition: background-color 150ms, color 150ms, box-shadow 150ms; user-select: none; }
 .opcao-menu .icone { width: 14px; height: 14px; }
-.opcao-menu:active, .opcao-menu.tocada { background: var(--selecao-toque); }
+/* Só a opção sob o dedo fica destacada (data-toque); a tocada pisca ao escolher */
+.opcao-menu.tocada { background: var(--selecao-toque); }
+@media (hover: hover) { .opcao-menu:active { background: var(--selecao-toque); } }
 @media (hover: hover) { .opcao-menu:hover { background: var(--hover); } }
 
 /* Botões redondos (modo de seleção, folha, X da busca) */
@@ -217,7 +219,8 @@ html.folha-aberta .casca { transform: translateY(calc(env(safe-area-inset-top) +
    Com envios, a luz sobe e vira uma faixa no topo, e a área encolhe para uma linha ----- */
 #tela-enviar { display: flex; flex-direction: column; min-height: 100dvh; }
 #tela-enviar[hidden] { display: none !important; }
-.luz { position: absolute; z-index: 0; top: 8px; left: 8px; right: 8px; pointer-events: none; }
+.luz { position: absolute; z-index: 0; top: 8px; left: 8px; width: calc(100% - 16px); pointer-events: none;
+  transition: top 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), left 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1); }
 /* O conteúdo fica sobre a luz, mas sem criar uma camada que prenda o cabeçalho sob o desfoque do topo */
 #tela-enviar > :not(.luz):not(.cab) { position: relative; z-index: 1; }
 .luz canvas { display: block; width: 100%; opacity: 0.85; transition: opacity 300ms; }
@@ -464,7 +467,7 @@ body.com-barra-grupos #tela-baixar .grupos { padding-inline-end: 24px; }
 .opcao-ordem.escolhida, .opcao-ordem.escolhida .icone { color: var(--azul); font-weight: 700; }
 .opcao-ordem .ordem-ok { width: 16px; height: 16px; opacity: 0; scale: 0.6; transition: opacity 0.2s, scale var(--dur-snappy) var(--mola-snappy); }
 .opcao-ordem.escolhida .ordem-ok { opacity: 1; scale: 1; }
-.opcao-ordem:active { background: var(--selecao-toque); }
+@media (hover: hover) { .opcao-ordem:active { background: var(--selecao-toque); } }
 
 /* Baixando: o ícone pulsa até o computador confirmar que o arquivo chegou inteiro */
 .baixar-capa.andando .icone { animation: baixando 1.1s ease-in-out infinite; }
@@ -560,3 +563,6 @@ body.com-pagina-livro .topo-desfoque { z-index: 92; }
 /* Com a sinopse aberta: página (94) < desfoque do topo (95) < cabeçalho dela (96) */
 body.com-sinopse .topo-desfoque { z-index: 95; }
 .livro-cab.cab-sinopse { z-index: 96; }
+
+/* Lista atualizada em segundo plano: os cards não refazem a entrada */
+body.sem-entrada .livro { animation: none; }

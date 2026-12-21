@@ -107,7 +107,7 @@ import { MoreScreen } from './views/screens/MoreScreen';
 import { AppInfoScreen } from './views/screens/AppInfoScreen';
 import { UpdateInfoScreen } from './views/screens/UpdateInfoScreen';
 import { UpdateHeaderButtons, UpdateHeaderButton, UpdateMobileHeaderButton } from './components/UpdateHeaderButtons';
-import { OPEN_UPDATE_INFO_EVENT } from './lib/appUpdates';
+import { OPEN_UPDATE_INFO_EVENT, useUpdateSimulated } from './lib/appUpdates';
 import { OnlineItemScreen } from './views/screens/OnlineItemScreen';
 import { ExploreScreen, ExploreFilterButton } from './views/screens/ExploreScreen';
 import { OnlineListScreen } from './views/screens/OnlineListScreen';
@@ -4578,7 +4578,9 @@ export default function App() {
   // Muda quando o conjunto de botões do cabeçalho muda (tela, seleção, edição): dispara o fade de troca
   // Botão de versão nova do app instalado: só nas telas de menus e submenus, nunca durante uma ação
   // (selecionar, editar, criar coleção, escolher a opção de um ajuste) nem na própria tela da atualização
-  const showUpdateButton = IS_INSTALLED_APP && !isSelectionMode && !isEditingBook && !isEditingAuthor
+  // A simulação do modo de desenvolvedor mostra o botão também no site
+  const updateSimulated = useUpdateSimulated();
+  const showUpdateButton = (IS_INSTALLED_APP || updateSimulated) && !isSelectionMode && !isEditingBook && !isEditingAuthor
     && !['create-collection', 'edit-collection', 'settings-option', 'settings-action', 'update-info'].includes(activeScreen.id);
   const headerActionsKey = `${getScreenKey(activeScreen)}|${isSelectionMode ? 's' : ''}|${isEditingBook ? 'eb' : ''}|${isEditingAuthor ? 'ea' : ''}`;
   const renderMobileHeaderActions = () => <HeaderActions />;
@@ -6257,8 +6259,8 @@ export default function App() {
                     title={t('exit_dev_mode')}
                     className="max-md:hidden h-9 px-3.5 rounded-full bg-gradient-to-r from-amber-500/25 via-amber-500/20 to-orange-500/25 text-amber-400 hover:text-amber-300 transition-all backdrop-blur-3xl font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-lg cursor-pointer select-none"
                   >
-                    <Code2 size={13} className="text-amber-400 shrink-0" />
                     <span>{t('exit_dev_mode')}</span>
+                    <Code2 size={13} className="text-amber-400 shrink-0" />
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -6318,8 +6320,8 @@ export default function App() {
                                 title={`${t('delete')}${currentSelectionCount > 0 ? ` (${currentSelectionCount})` : ''}`}
                                 className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-card/75 shadow-xl hover:bg-red-500/20 text-red-500 transition-all backdrop-blur-3xl font-semibold text-xs"
                               >
-                                <Trash2 size={13} className="max-md:w-5 max-md:h-5" />
                                 <span className="max-md:hidden">{t('delete')} {currentSelectionCount > 0 ? `(${currentSelectionCount})` : ''}</span>
+                                <Trash2 size={13} className="max-md:w-5 max-md:h-5" />
                               </motion.button>
 
                               <AnimatePresence>
@@ -6742,8 +6744,8 @@ export default function App() {
                         title={t('cancel')}
                         className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-card/75 shadow-xl hover:bg-[var(--hover-fill)] text-[var(--text-main)] transition-all backdrop-blur-3xl font-semibold text-xs"
                       >
-                        <X size={13} className="max-md:w-5 max-md:h-5" />
                         <span className="max-md:hidden">{t('cancel')}</span>
+                        <X size={13} className="max-md:w-5 max-md:h-5" />
                       </motion.button>
                     </motion.div>
                   ) : (
@@ -6764,8 +6766,8 @@ export default function App() {
                             onClick={handleSaveCollectionForm}
                             className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-winblue/20 hover:bg-winblue/30 text-winblue transition-all backdrop-blur-3xl font-semibold text-xs cursor-pointer"
                           >
-                            <Check size={13} className="max-md:w-5 max-md:h-5" />
                             <span className="max-md:hidden">{t('save')}</span>
+                            <Check size={13} className="max-md:w-5 max-md:h-5" />
                           </motion.button>
                           <motion.button 
                             data-press="true" 
@@ -6773,8 +6775,8 @@ export default function App() {
                             onClick={goBack}
                             className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-card/75 shadow-xl hover:bg-[var(--hover-fill)] text-[var(--text-main)] transition-all backdrop-blur-3xl font-semibold text-xs cursor-pointer"
                           >
-                            <X size={13} className="max-md:w-5 max-md:h-5" />
                             <span className="max-md:hidden">{t('cancel')}</span>
+                            <X size={13} className="max-md:w-5 max-md:h-5" />
                           </motion.button>
                         </div>
                       ) : activeScreen.id.startsWith('library-colecao-') ? (
@@ -7152,8 +7154,8 @@ export default function App() {
                                 onClick={handleSaveAuthorEdits}
                                 className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-winblue/20 hover:bg-winblue/30 text-winblue transition-all backdrop-blur-3xl font-semibold text-xs"
                               >
-                                <Check size={13} className="max-md:w-5 max-md:h-5" />
                                 <span className="max-md:hidden">{t('save')}</span>
+                                <Check size={13} className="max-md:w-5 max-md:h-5" />
                               </motion.button>
                               <motion.button 
                                 data-press="true" 
@@ -7161,8 +7163,8 @@ export default function App() {
                                 onClick={handleCancelAuthorEdits}
                                 className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-card/75 shadow-xl hover:bg-[var(--hover-fill)] text-[var(--text-main)] transition-all backdrop-blur-3xl font-semibold text-xs"
                               >
-                                <X size={13} className="max-md:w-5 max-md:h-5" />
                                 <span className="max-md:hidden">{t('cancel')}</span>
+                                <X size={13} className="max-md:w-5 max-md:h-5" />
                               </motion.button>
                             </div>
                           )}
@@ -7430,8 +7432,8 @@ export default function App() {
                                 onClick={handleSaveBookEdits}
                                 className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-winblue/20 hover:bg-winblue/30 text-winblue transition-all backdrop-blur-3xl font-semibold text-xs"
                               >
-                                <Check size={13} className="max-md:w-5 max-md:h-5" />
                                 <span className="max-md:hidden">{t('save')}</span>
+                                <Check size={13} className="max-md:w-5 max-md:h-5" />
                               </motion.button>
                               <motion.button 
                                 data-press="true" 
@@ -7439,8 +7441,8 @@ export default function App() {
                                 onClick={handleCancelBookEdits}
                                 className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-card/75 shadow-xl hover:bg-[var(--hover-fill)] text-[var(--text-main)] transition-all backdrop-blur-3xl font-semibold text-xs"
                               >
-                                <X size={13} className="max-md:w-5 max-md:h-5" />
                                 <span className="max-md:hidden">{t('cancel')}</span>
+                                <X size={13} className="max-md:w-5 max-md:h-5" />
                               </motion.button>
                             </div>
                           )}
@@ -7527,8 +7529,8 @@ export default function App() {
                             }}
                             className="px-3.5 h-9 flex items-center justify-center gap-1.5 rounded-full bg-card/75 shadow-xl hover:bg-red-500/20 text-red-500 transition-all backdrop-blur-3xl font-semibold text-xs"
                           >
-                            <Power size={13} />
                             <span>{t('close_app')}</span>
+                            <Power size={13} />
                           </motion.button>
                         </div>
                       )}

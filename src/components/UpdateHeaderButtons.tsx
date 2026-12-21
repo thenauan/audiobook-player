@@ -8,7 +8,7 @@ import { MobileConfirmCard } from './popups/MobileConfirm';
 import { useUpdateState, updateNow, restartToUpdate, openReleasePage, openUpdateInfo } from '../lib/appUpdates';
 
 // ===== Cabeçalho da tela da atualização: Atualizar agora / Atualizar depois =====
-// Computador: os mesmos dois botões de Salvar / Cancelar da edição (ícone + texto, sem borda, fundo translúcido).
+// Computador: os mesmos dois botões de Salvar / Cancelar da edição (texto + ícone à direita, sem borda, fundo translúcido).
 // Celular: a ação principal na pílula do cabeçalho e "Atualizar depois" nos três pontinhos, como nas outras telas.
 type T = (key: string, vars?: Record<string, any>) => string;
 
@@ -32,8 +32,8 @@ export function UpdateHeaderButtons({ t, goBack }: { t: T; goBack: () => void })
         onClick={primary.onClick}
         className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-winblue/20 hover:bg-winblue/30 text-winblue transition-all backdrop-blur-3xl font-semibold text-xs disabled:opacity-60 disabled:cursor-default"
       >
-        <Icon size={13} className="shrink-0 max-md:w-5 max-md:h-5" />
         <span className="max-md:hidden tabular-nums">{primary.label}</span>
+        <Icon size={13} className="shrink-0 max-md:w-5 max-md:h-5" />
       </motion.button>
       <motion.button
         data-press="true"
@@ -41,8 +41,8 @@ export function UpdateHeaderButtons({ t, goBack }: { t: T; goBack: () => void })
         onClick={() => goBack()}
         className="px-3.5 max-md:px-0 max-md:w-11 h-9 flex items-center justify-center gap-1.5 rounded-full bg-card/75 shadow-xl hover:bg-[var(--hover-fill)] text-[var(--text-main)] transition-all backdrop-blur-3xl font-semibold text-xs"
       >
-        <Clock size={13} className="shrink-0 max-md:w-5 max-md:h-5" />
         <span className="max-md:hidden">{t('update_later_long')}</span>
+        <Clock size={13} className="shrink-0 max-md:w-5 max-md:h-5" />
       </motion.button>
     </div>
   );

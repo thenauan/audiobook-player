@@ -1,5 +1,6 @@
 import React from 'react';
 import { Code2 } from 'lucide-react';
+import { simulateUpdate, openUpdateInfo } from '../lib/appUpdates';
 
 export interface DevToolsModalProps {
   onInjectDevBooks: () => void;
@@ -51,6 +52,11 @@ export const DevToolsModal: React.FC<DevToolsModalProps> = ({
       desc: 'Abre a tela de novidades da versão mais recente, como aparece depois de uma atualização.',
       onClick: onShowWhatsNew,
     }] : []),
+    {
+      title: 'Simular Atualização Disponível',
+      desc: 'Mostra uma versão nova (9.9.9) com novidades: o botão com brilho no cabeçalho, o pop-up, a tela da atualização, o andamento do download e o reinício, sem baixar nada.',
+      onClick: () => { simulateUpdate(); openUpdateInfo(); },
+    },
     {
       title: 'Simular Abertura Pela Primeira Vez',
       desc: 'Reseta todo o estado (biblioteca vazia, sem histórico, sem progresso e sem miniplayer), simulando exatamente o app recém-instalado.',

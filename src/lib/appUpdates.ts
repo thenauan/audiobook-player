@@ -44,12 +44,61 @@ export async function setUpdatePrefs(novas: Partial<AtualizacaoPreferencias>) {
   try { prefs = (await desktop?.atualizacaoPreferencias?.(novas)) || prefs; avisar(); } catch { /* fica o que a pessoa escolheu */ }
 }
 
-export const checkForUpdates = () => desktop?.atualizacaoVerificar?.();
-// "Atualizar agora": baixa e, ao terminar, reinicia e instala
-export const updateNow = () => desktop?.atualizacaoBaixar?.({ instalarAoTerminar: true });
+// ----- Simulação (modo de desenvolvedor) -----
+// Finge uma versão nova para ver o fluxo inteiro (botão com brilho, pop-up, tela de novidades, Atualizar agora,
+// andamento do download e Reiniciar) sem publicar nada nem baixar arquivos. Também funciona no site.
+let simulando = false;
+let simulacaoTimer: ReturnType<typeof setInterval> | null = null;
+const NOTAS_SIMULADAS = [
+  '## Novidades',
+  '- Recurso de teste: uma novidade fictícia para conferir a lista de novidades',
+  '- Outra novidade, com um texto um pouco mais longo para ver como a lista quebra as linhas na tela',
+  "## What's new",
+  '- Test feature: a made-up change to check the list',
+  '- Another change, with a slightly longer text to see how the list wraps on screen',
+].join('\n');
 
-export const restartToUpdate = () => desktop?.atualizacaoReiniciar?.();
-export const openReleasePage = () => desktop?.atualizacaoPagina?.();
+export function simulateUpdate() {
+  if (simulacaoTimer) clearInterval(simulacaoTimer);
+  simulando = true;
+  situacao = {
+    ...VAZIA, estado: 'disponivel', versao: '9.9.9', url: 'https://github.com/thenauan/audiobook-player/releases',
+    notas: NOTAS_SIMULADAS, data: new Date().toISOString(), tamanho: 98_000_000, verificadoEm: Date.now(), disponivelNoApp: true,
+  };
+  avisar();
+}
+
+function simularDownload() {
+  if (simulacaoTimer) clearInterval(simulacaoTimer);
+  let p = 0;
+  situacao = { ...situacao, estado: 'baixando', progresso: 0 };
+  avisar();
+  simulacaoTimer = setInterval(() => {
+    p += 8;
+    situacao = p >= 100 ? { ...situacao, estado: 'pronta', progresso: 100 } : { ...situacao, estado: 'baixando', progresso: p };
+    if (p >= 100 && simulacaoTimer) { clearInterval(simulacaoTimer); simulacaoTimer = null; }
+    avisar();
+  }, 250);
+}
+
+function encerrarSimulacao() {
+  if (simulacaoTimer) clearInterval(simulacaoTimer);
+  simulacaoTimer = null;
+  simulando = false;
+  situacao = { ...VAZIA, estado: 'atualizado', verificadoEm: Date.now() };
+  avisar();
+}
+
+export function useUpdateSimulated(): boolean {
+  return useSyncExternalStore(assinar, () => simulando, () => false);
+}
+
+export const checkForUpdates = () => (simulando ? Promise.resolve(situacao) : desktop?.atualizacaoVerificar?.());
+// "Atualizar agora": baixa e, ao terminar, reinicia e instala
+export const updateNow = () => (simulando ? simularDownload() : desktop?.atualizacaoBaixar?.({ instalarAoTerminar: true }));
+
+export const restartToUpdate = () => (simulando ? encerrarSimulacao() : desktop?.atualizacaoReiniciar?.());
+export const openReleasePage = () => (simulando ? window.open(situacao.url, '_blank') : desktop?.atualizacaoPagina?.());
 export const openUpdateInfo = () => window.dispatchEvent(new Event(OPEN_UPDATE_INFO_EVENT));
 
 // "1.2 MB" / "85 MB"
