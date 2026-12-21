@@ -34,8 +34,10 @@ export function ExploreFilterButton({ mobile }: { mobile?: boolean }) {
   return <OnlineFilterButton items={items} mobile={mobile} />;
 }
 
-export function ExploreScreen() {
-  const { authors, books, resolvedLanguage, favoriteAuthorIds, favoriteBookIds, isMobile, t } = useScreenScope();
+/** Seções do Explorar (sugestões da internet a partir da biblioteca; com ela vazia, pelo idioma do app).
+ *  null = carregando. Usado no Explorar e no Início com a biblioteca vazia */
+export function useExploreSections(enabled = true): OnlineSection[] | null {
+  const { authors, books, resolvedLanguage, favoriteAuthorIds, favoriteBookIds } = useScreenScope();
   const onlineOn = useOnlineAvailable();
   const profile = useMemo(() => {
     const rank = (values: string[]) => {
@@ -63,14 +65,55 @@ export function ExploreScreen() {
   const profileKey = JSON.stringify([profile.languages.slice(0, 2), profile.genres.slice(0, 3), profile.authors.slice(0, 6), profile.owned.length]);
   const [sections, setSections] = useState<OnlineSection[] | null>(lastSections);
   useEffect(() => {
-    if (!onlineOn) return;
+    if (!onlineOn || !enabled) return;
     let alive = true;
     getSuggestions(profile)
       .then(secs => { if (alive) { setLastSections(secs); setSections(secs); } })
       .catch(() => { if (alive) setSections(s => s || []); });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onlineOn, profileKey]);
+  }, [onlineOn, enabled, profileKey]);
+  return sections;
+}
+
+/** Linhas do Explorar: título, "Ver todos" e até 6 itens por seção */
+export function ExploreSectionRows({ sections }: { sections: OnlineSection[] }) {
+  const { resolvedLanguage, isMobile, t } = useScreenScope();
+  return (
+    <div className="space-y-12">
+      {sections.map(sec => {
+        const vars: Record<string, string> = {};
+        if (sec.titleVars?.lang) vars.lang = getLanguageCardName(sec.titleVars.lang, resolvedLanguage);
+        if (sec.titleVars?.genre) vars.genre = getGenreName(sec.titleVars.genre, resolvedLanguage);
+        const title = t(sec.titleKey, vars);
+        return (
+          <motion.section key={`online-${sec.id}`} layout={isMobile ? false : "position"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={FADE_IN}>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-[var(--text-main)]">{title}</h2>
+              {sec.items.length > 6 && (
+                <motion.button
+                  data-press="true"
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-online-list', { detail: { title, items: sec.items } }))}
+                  className="h-8 pl-3.5 pr-2.5 rounded-full bg-card/75 backdrop-blur-3xl shadow-sm text-[var(--text-main)] hover:bg-[var(--hover-fill)] flex items-center gap-1 text-xs font-semibold transition-all shrink-0 ml-3"
+                >
+                  <span>{t('see_all')}</span>
+                  <ChevronRight size={15} className="-mr-0.5" />
+                </motion.button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-6 gap-4 mobile-row">
+              {sec.items.slice(0, 6).map(item => <OnlineSuggestionCard key={`online-${sec.id}-${item.id}`} item={item} />)}
+            </div>
+          </motion.section>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ExploreScreen() {
+  const { t } = useScreenScope();
+  const sections = useExploreSections();
   // Como no BookStudio: com filtros, uma lista só com tudo o que passa por eles. Abrir o Explorar começa sem filtros
   const filters = useOnlineFilters();
   useEffect(() => { onlineFilters.reset(); }, []);
@@ -97,34 +140,7 @@ export function ExploreScreen() {
           </div>
         )
       ) : (
-        <div className="space-y-12">
-          {sections.map(sec => {
-            const vars: Record<string, string> = {};
-            if (sec.titleVars?.lang) vars.lang = getLanguageCardName(sec.titleVars.lang, resolvedLanguage);
-            if (sec.titleVars?.genre) vars.genre = getGenreName(sec.titleVars.genre, resolvedLanguage);
-            const title = t(sec.titleKey, vars);
-            return (
-              <motion.section key={`online-${sec.id}`} layout={isMobile ? false : "position"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={FADE_IN}>
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold text-[var(--text-main)]">{title}</h2>
-                  {sec.items.length > 6 && (
-                    <motion.button
-                      data-press="true"
-                      onClick={() => window.dispatchEvent(new CustomEvent('open-online-list', { detail: { title, items: sec.items } }))}
-                      className="h-8 pl-3.5 pr-2.5 rounded-full bg-card/75 backdrop-blur-3xl shadow-sm text-[var(--text-main)] hover:bg-[var(--hover-fill)] flex items-center gap-1 text-xs font-semibold transition-all shrink-0 ml-3"
-                    >
-                      <span>{t('see_all')}</span>
-                      <ChevronRight size={15} className="-mr-0.5" />
-                    </motion.button>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-6 gap-4 mobile-row">
-                  {sec.items.slice(0, 6).map(item => <OnlineSuggestionCard key={`online-${sec.id}-${item.id}`} item={item} />)}
-                </div>
-              </motion.section>
-            );
-          })}
-        </div>
+        <ExploreSectionRows sections={sections} />
       )}
     </motion.div>
   );

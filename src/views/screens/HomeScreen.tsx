@@ -2,14 +2,21 @@
 // dados que tinha (como quando o conteúdo ficava dentro do App)
 import { AnimatePresence, motion } from 'motion/react';
 import { RiBookOpenLine } from 'react-icons/ri';
-import { ChevronRight, Upload } from 'lucide-react';
+import { ChevronRight, Loader2, Upload } from 'lucide-react';
 import { FADE_IN } from '../../lib/motion';
 import { BookCard } from '../../components/library/LibraryCards';
 import { transicaoConteudo } from '../../App';
 import { useScreenScope } from '../../app/AppScope';
+import { useOnlineAvailable } from '../../lib/onlineCatalog';
+import { ExploreSectionRows, useExploreSections } from './ExploreScreen';
 
 export function HomeScreen() {
   const { activeScreen, books, currentBook, favoriteBookIds, fileInputRef, handleAddToQueue, handleDeleteBook, handlePlayBookFromStart, handleSelectAuthor, handleSelectBookDetail, homeSections, isBookCompleted, isBookStarted, isMobile, isPlaying, isSelectionMode, selectedBooks, setCompletedChapters, setEditingBook, setSelectedBooks, setStartedChapters, showToast, t, toggleFavoriteBook } = useScreenScope();
+  const onlineOn = useOnlineAvailable();
+  // Sem internet (ou com os dados da internet desligados), fica só o convite para adicionar audiobooks
+  const showExplore = onlineOn && books.length === 0;
+  // Biblioteca vazia: as sugestões do Explorar vêm da internet do mesmo jeito (pelo idioma do app)
+  const exploreSections = useExploreSections(books.length === 0);
   return (
     books.length === 0 ? (
       <motion.div 
@@ -22,7 +29,7 @@ export function HomeScreen() {
         <h1 className="text-4xl md:text-5xl font-semibold text-[var(--text-main)] capitalize mb-12 tracking-tight">
           {t('nav_home')}
         </h1>
-        <div className="flex flex-col items-center justify-center min-h-[55vh] text-center px-4">
+        <div className={`flex flex-col items-center justify-center text-center px-4 ${showExplore ? 'pb-4' : 'min-h-[55vh]'}`}>
           <div className="w-20 h-20 rounded-full bg-card/75 flex items-center justify-center text-winblue shadow-xl backdrop-blur-3xl mb-5">
             <RiBookOpenLine size={36} />
           </div>
@@ -41,6 +48,18 @@ export function HomeScreen() {
             <span>{t('add_audiobooks_button')}</span>
           </motion.button>
         </div>
+        {showExplore && (
+          exploreSections === null ? (
+            <div className="flex items-center gap-2.5 text-sm text-[var(--text-muted)] min-h-[20vh] justify-center">
+              <Loader2 size={16} className="animate-spin" />
+              <span>{t('explore_loading')}</span>
+            </div>
+          ) : exploreSections.length > 0 && (
+            <div className="mt-12">
+              <ExploreSectionRows sections={exploreSections} />
+            </div>
+          )
+        )}
       </motion.div>
     ) : (
       <motion.div key={activeScreen.id} variants={transicaoConteudo} initial="escondido" animate="visivel" exit="saindo">
