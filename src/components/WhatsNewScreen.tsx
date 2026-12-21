@@ -13,6 +13,13 @@ import { AmbientBackground } from './AmbientBackground';
 type Notes = Record<SupportedLanguage, string[]>;
 
 const RELEASE_NOTES: Record<string, Notes> = {
+  '1.0.40': {
+    pt: ['Início com a biblioteca vazia: as sugestões do Explorar aparecem logo abaixo do botão de adicionar audiobooks, carregadas da internet'],
+    en: ['Home with an empty library: Explore suggestions show up right below the add audiobooks button, loaded from the internet'],
+    es: ['Inicio con la biblioteca vacía: las sugerencias de Explorar aparecen justo debajo del botón para añadir audiolibros, cargadas de internet'],
+    ru: ['Главная с пустой библиотекой: рекомендации из «Обзора» загружаются из интернета и показываются сразу под кнопкой добавления аудиокниг'],
+    ar: ['الرئيسية مع مكتبة فارغة: تظهر اقتراحات استكشاف أسفل زر إضافة الكتب الصوتية مباشرة، محمّلة من الإنترنت'],
+  },
   '1.0.37': {
     pt: ['Atualizações automáticas: o app avisa quando há versão nova, mostra as novidades e se atualiza sozinho (Ajustes › Sistema › Atualizações)', 'O instalador reconhece a versão já instalada e oferece atualizar, em vez de instalar uma segunda cópia', 'Celular pelo Wi-Fi: página de cada audiobook com sinopse, capítulos e capa, no idioma do app, e downloads cancelados podem ser retomados', 'Barra de abas do celular na ordem Início, Explorar, Biblioteca, Mais e Pesquisar'],
     en: ['Automatic updates: the app lets you know when a new version is out, shows what is new and updates itself (Settings › System › Updates)', 'The installer recognizes the installed version and offers to update it instead of installing a second copy', 'Phone over Wi-Fi: a page for each audiobook with synopsis, chapters and cover, in the app language, and canceled downloads can be resumed', 'Phone tab bar in the order Home, Explore, Library, More and Search'],
