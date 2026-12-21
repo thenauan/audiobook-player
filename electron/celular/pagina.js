@@ -7,6 +7,8 @@
 
   var TEXTOS = {
     pt: {
+      dica_geral: 'O arquivo baixado vai para a pasta de downloads do aparelho (no iPhone, app Arquivos › Downloads). No Player, toque em Adicionar e escolha o arquivo de lá.',
+      atualizar: 'Atualizar', atualizada: 'Lista atualizada',
       d_sinopse_de: 'Sinopse de {t}',
       d_sinopse: 'Sinopse', d_ler_sinopse: 'Ler sinopse completa', d_menos: 'Mostrar menos', d_capitulos: 'Capítulos', d_narrado: 'Narrado por', d_info: 'Informações', d_idioma: 'Idioma', d_formato: 'Formato', d_tamanho: 'Tamanho', d_adicionado: 'Adicionado em', d_baixar: 'Baixar', d_baixado: 'Baixado', d_carregando: 'Carregando…', d_erro: 'Não deu para abrir este audiobook.', d_voltar: 'Baixar do PC', d_genero: 'Gênero', d_ano: 'Ano', d_duracao: 'Duração',
       ord_longos: 'Mais longos', ord_curtos: 'Mais curtos', ord_menor: 'Menor tamanho (MB)', dur_20: 'Mais de 20 h', dur_10: '10 a 20 h', dur_5: '5 a 10 h', dur_menos: 'Até 5 h', dur_sem: 'Sem duração',
@@ -47,10 +49,12 @@
       erro_acesso: 'Acesso encerrado no computador. Escaneie o QR code de novo.',
       erro_lista: 'Não deu para falar com o computador. Ele está ligado e com o Player aberto?',
       tentar: 'Tentar de novo',
-      dica_ios: 'No iPhone, o arquivo baixado vai para o app Arquivos › Downloads. No Player, toque em Adicionar e escolha o arquivo de lá.',
+      dica_ios: 'No iPhone e no iPad, o arquivo baixado vai para o app Arquivos › Downloads. No Player, toque em Adicionar e escolha o arquivo de lá.',
       dica_android: 'No Android, o arquivo baixado vai para a pasta Downloads. No Player, toque em Adicionar e escolha o arquivo de lá.',
     },
     en: {
+      dica_geral: "The downloaded file goes to your device's downloads folder (on iPhone, Files › Downloads). In the Player, tap Add and choose the file from there.",
+      atualizar: 'Refresh', atualizada: 'List updated',
       d_sinopse_de: 'Synopsis of {t}',
       d_sinopse: 'Synopsis', d_ler_sinopse: 'Read full synopsis', d_menos: 'Show less', d_capitulos: 'Chapters', d_narrado: 'Narrated by', d_info: 'Information', d_idioma: 'Language', d_formato: 'Format', d_tamanho: 'Size', d_adicionado: 'Added on', d_baixar: 'Download', d_baixado: 'Downloaded', d_carregando: 'Loading…', d_erro: "Couldn't open this audiobook.", d_voltar: 'Download from PC', d_genero: 'Genre', d_ano: 'Year', d_duracao: 'Length',
       ord_longos: 'Longest', ord_curtos: 'Shortest', ord_menor: 'Smallest', dur_20: 'Over 20 h', dur_10: '10 to 20 h', dur_5: '5 to 10 h', dur_menos: 'Up to 5 h', dur_sem: 'No length',
@@ -95,6 +99,8 @@
       dica_android: 'On Android, downloads go to the Downloads folder. In the Player, tap Add and pick the file from there.',
     },
     es: {
+      dica_geral: 'El archivo descargado va a la carpeta de descargas del dispositivo (en iPhone, Archivos › Descargas). En el Player, toca Añadir y elige el archivo desde ahí.',
+      atualizar: 'Actualizar', atualizada: 'Lista actualizada',
       d_sinopse_de: 'Sinopsis de {t}',
       d_sinopse: 'Sinopsis', d_ler_sinopse: 'Leer sinopsis completa', d_menos: 'Mostrar menos', d_capitulos: 'Capítulos', d_narrado: 'Narrado por', d_info: 'Información', d_idioma: 'Idioma', d_formato: 'Formato', d_tamanho: 'Tamaño', d_adicionado: 'Añadido el', d_baixar: 'Descargar', d_baixado: 'Descargado', d_carregando: 'Cargando…', d_erro: 'No se pudo abrir este audiolibro.', d_voltar: 'Descargar del PC', d_genero: 'Género', d_ano: 'Año', d_duracao: 'Duración',
       ord_longos: 'Más largos', ord_curtos: 'Más cortos', ord_menor: 'Menor tamaño', dur_20: 'Más de 20 h', dur_10: '10 a 20 h', dur_5: '5 a 10 h', dur_menos: 'Hasta 5 h', dur_sem: 'Sin duración',
@@ -139,6 +145,8 @@
       dica_android: 'En Android, las descargas van a la carpeta Descargas. En el Player, toca Añadir y elige el archivo.',
     },
     ru: {
+      dica_geral: 'Скачанный файл попадает в папку загрузок устройства (на iPhone — Файлы › Загрузки). В Player нажмите «Добавить» и выберите файл оттуда.',
+      atualizar: 'Обновить', atualizada: 'Список обновлён',
       d_sinopse_de: 'Описание {t}',
       d_sinopse: 'Описание', d_ler_sinopse: 'Читать полностью', d_menos: 'Свернуть', d_capitulos: 'Главы', d_narrado: 'Читает', d_info: 'Информация', d_idioma: 'Язык', d_formato: 'Формат', d_tamanho: 'Размер', d_adicionado: 'Добавлено', d_baixar: 'Скачать', d_baixado: 'Скачано', d_carregando: 'Загрузка…', d_erro: 'Не удалось открыть эту аудиокнигу.', d_voltar: 'Скачать с ПК', d_genero: 'Жанр', d_ano: 'Год', d_duracao: 'Длительность',
       ord_longos: 'Самые длинные', ord_curtos: 'Самые короткие', ord_menor: 'Самые маленькие', dur_20: 'Больше 20 ч', dur_10: 'От 10 до 20 ч', dur_5: 'От 5 до 10 ч', dur_menos: 'До 5 ч', dur_sem: 'Без длительности',
@@ -183,6 +191,8 @@
       dica_android: 'На Android загрузки попадают в папку «Загрузки». В Player нажмите «Добавить» и выберите файл.',
     },
     ar: {
+      dica_geral: 'يذهب الملف المُنزَّل إلى مجلد التنزيلات في الجهاز (على iPhone: الملفات › التنزيلات). في Player، اضغط إضافة واختر الملف من هناك.',
+      atualizar: 'تحديث', atualizada: 'تم تحديث القائمة',
       d_sinopse_de: 'ملخص {t}',
       d_sinopse: 'الملخص', d_ler_sinopse: 'قراءة الملخص كاملًا', d_menos: 'عرض أقل', d_capitulos: 'الفصول', d_narrado: 'بصوت', d_info: 'معلومات', d_idioma: 'اللغة', d_formato: 'الصيغة', d_tamanho: 'الحجم', d_adicionado: 'أُضيف في', d_baixar: 'تنزيل', d_baixado: 'تم التنزيل', d_carregando: 'جارٍ التحميل…', d_erro: 'تعذّر فتح هذا الكتاب الصوتي.', d_voltar: 'التنزيل من الحاسوب', d_genero: 'النوع', d_ano: 'السنة', d_duracao: 'المدة',
       ord_longos: 'الأطول', ord_curtos: 'الأقصر', ord_menor: 'الأصغر حجمًا', dur_20: 'أكثر من 20 ساعة', dur_10: 'من 10 إلى 20 ساعة', dur_5: 'من 5 إلى 10 ساعات', dur_menos: 'حتى 5 ساعات', dur_sem: 'بدون مدة',
@@ -319,13 +329,20 @@
   comIcone(el('folha-limpar'), 'x', t('filtro_limpar'));
   comIcone(el('folha-aplicar'), 'check', t('filtro_aplicar'));
   var iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  el('dica').textContent = t(iPhone ? 'dica_ios' : 'dica_android');
+  // Onde o arquivo baixado vai parar: o texto do iPhone/iPad, o do Android, ou um que vale para os dois
+  var android = /Android/i.test(navigator.userAgent);
+  el('dica').textContent = t(iPhone ? 'dica_ios' : android ? 'dica_android' : 'dica_geral');
+
+  // O Safari não desfoca o que é desenhado no canvas (ctx.filter): lá o desfoque é feito de outro jeito
+  var canvasDesfoca = (function () {
+    try { var c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(2px)'; return c.filter === 'blur(2px)'; } catch (e) { return false; }
+  })();
 
   // ----- Luz do Enviar: a mesma "luz do Estúdio" do BookStudio (src/components/StudioGlow.tsx e lib/orbCanvas.ts) -----
   // As cores em movimento, com a borda sumindo no fundo num contorno que muda de forma o tempo todo. Sem envios ocupa a
   // tela (com 16 px de margem); com envios sobe e vira uma faixa no topo. Tudo numa tela pequena (1/5), ampliada.
   var luz = (function () {
-    var S = 1 / 5, INSET = 88, SWING = 40, BLUR = 15, FRAMES = 6, DUR = 22, MOLA = { k: 190, c: 25 };
+    var S = 1 / 5, INSET = 88, SWING = 40, BLUR = 15, FRAMES = 6, DUR = 22, MOLA = { k: 320, c: 34 };
     var ORBS = [
       { cor: '--orb-claro', top: -0.3, left: -0.15, w: 0.7, x: [-0.06, 0.22, -0.1, -0.06], y: [-0.08, 0.18, -0.12, -0.08], scale: [1, 1.25, 0.95, 1], dur: 18 },
       { cor: '--orb-escuro', top: -0.2, right: -0.18, w: 0.62, x: [0.1, -0.2, 0.12, 0.1], y: [0.06, -0.14, 0.14, 0.06], scale: [1.1, 0.9, 1.2, 1.1], dur: 22 },
@@ -362,7 +379,8 @@
       var p = ((t / DUR) % 1) * FRAMES, i = Math.floor(p) % FRAMES, u = p - Math.floor(p), f = u * u * (3 - 2 * u);
       var A = FORMAS[i], B = FORMAS[(i + 1) % FRAMES];
       // No celular a área é estreita: o recuo e o balanço do contorno diminuem com a largura, para a luz ocupar a tela
-      var IN = Math.min(INSET, w * 0.13), SW = Math.min(SWING, w * 0.07);
+      // O recuo e o balanço acompanham o tamanho do bloco: as bordas e os cantos se deformam bem (forma viva, quase redonda)
+      var lado0 = Math.min(w, h), IN = Math.min(INSET, lado0 * 0.17), SW = Math.min(SWING * 1.2, lado0 * 0.1);
       var L = IN, R = w - IN, T = IN, G = h - IN, pts = [];
       function lado(x0, y0, x1, y1, nx, ny, n) {
         for (var j = 0; j < n; j++) {
@@ -440,7 +458,11 @@
       ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
       ctx.clearRect(0, 0, cw, ch);
       desenharOrbs(ctx, cores, w, h, t);
-      ctx.globalCompositeOperation = 'destination-in'; ctx.filter = 'blur(' + Math.max(BLUR, w * 0.06) * S + 'px)'; ctx.fillStyle = '#fff';
+      var borda = Math.max(BLUR, w * 0.06);
+      ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = '#fff';
+      if (canvasDesfoca) ctx.filter = 'blur(' + borda * S + 'px)';
+      // Sem desfoque no canvas (Safari): a borda do contorno é suavizada pelo CSS na tela inteira (fica tão macia quanto)
+      else if (!el._cssBlur || el._cssBlur !== Math.round(borda * 0.5)) { el._cssBlur = Math.round(borda * 0.5); el.style.filter = 'blur(' + el._cssBlur + 'px)'; }
       contorno(ctx, w, h, t); ctx.fill();
       return mexendo;
     }
@@ -456,17 +478,23 @@
     function medir() {
       var caixa = el.parentNode, tela = document.getElementById('tela-enviar');
       var telaTopo = tela.getBoundingClientRect().top;
+      var telaCaixa = tela.getBoundingClientRect();
       var conteudo = document.querySelector('#zona > span').getBoundingClientRect();
+      // Um bloco quase quadrado, centralizado no "Escolher audiobooks", com as bordas e os cantos se deformando
+      var cx = conteudo.left + conteudo.width / 2 - telaCaixa.left, cy = conteudo.top + conteudo.height / 2 - telaTopo;
+      var largMax = telaCaixa.width - 16, larg, alt;
       if (tela.classList.contains('com-envios')) {
-        // Com itens na lista: a luz fica só em volta da faixa de escolher arquivos, logo acima da lista
-        var linha = document.getElementById('zona').getBoundingClientRect();
-        caixa.style.top = Math.max(8, Math.round(linha.top - telaTopo - 70)) + 'px';
-        cheia = alvo = Math.round(linha.height + 140);
+        // Com itens na lista: menor, em volta da faixa de escolher arquivos
+        larg = Math.min(largMax, conteudo.width + 170);
+        alt = Math.round(conteudo.height + 150);
       } else {
-        var topo = Math.max(8, Math.round(conteudo.top - telaTopo - 150));
-        caixa.style.top = topo + 'px';
-        cheia = alvo = Math.round(conteudo.height + 300);
+        larg = alt = Math.round(Math.min(largMax, Math.max(conteudo.width, conteudo.height) + 190));
       }
+      larg = Math.round(larg);
+      caixa.style.left = Math.round(Math.max(8, Math.min(telaCaixa.width - 8 - larg, cx - larg / 2))) + 'px';
+      caixa.style.width = larg + 'px';
+      caixa.style.top = Math.round(Math.max(8, cy - alt / 2)) + 'px';
+      cheia = alvo = alt;
       el.style.height = cheia + 'px';
       if (!h) h = alvo;
     }
@@ -702,6 +730,7 @@
     c = pag;
     c.appendChild(opcaoMenu('filtro', t('filtrar'), abrirFolha));
     c.appendChild(opcaoMenu('marcar', t('selecionar'), function () { selecionar(true); }));
+    c.appendChild(opcaoMenu('tentar', t('atualizar'), function () { carregar(true, true); }));
     if (visiveis.length > 1) c.appendChild(opcaoMenu('baixar', visiveis.length === todos.length ? t('baixar_todos') : t('baixar_todos_n', { n: visiveis.length }), function () { baixarLista(visiveis.slice()); }));
     pilula.classList.remove('voltando');
     pilula.classList.add('bola');
@@ -1176,7 +1205,8 @@
     selecionar(false);
     baixarLista(lista);
   });
-  function carregar() {
+  // `quieto`: atualização em segundo plano (os cards não refazem a entrada); `avisar`: mostra "Lista atualizada"
+  function carregar(quieto, avisar) {
     var vazio = el('vazio');
     fetch('/api/livros', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) {
@@ -1187,7 +1217,13 @@
       .then(function (dados) {
         Array.prototype.forEach.call(document.querySelectorAll('.pc'), function (p) { p.textContent = t('pc', { pc: dados.pc || '' }); });
         todos = (dados.livros || []).map(function (l) { l.titulo = l.titulo || ''; return l; });
+        if (quieto === true) document.body.classList.add('sem-entrada');
         desenhar();
+        if (quieto === true) requestAnimationFrame(function () { document.body.classList.remove('sem-entrada'); });
+        if (avisar === true && !baixandoTodos && !selecionando) {
+          el('contagem').textContent = t('atualizada');
+          setTimeout(contar, 1600);
+        }
       })
       .catch(function (e) {
         el('livros').textContent = '';
@@ -1621,8 +1657,14 @@
     fecharFolha(false);
   });
 
+  // A biblioteca do computador mudou: o computador avisa na hora e a lista se atualiza sozinha
+  if (window.EventSource) {
+    var timerEvento = 0;
+    var eventos = new EventSource('/api/eventos');
+    eventos.onmessage = function () { clearTimeout(timerEvento); timerEvento = setTimeout(function () { carregar(true); }, 400); };
+  }
   // Ao voltar para a página (o celular congela abas em segundo plano), atualiza a lista
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) carregar(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) carregar(true); });
   carregar();
 
   // ----- Fundo dos cards de envio: o CoverAmbientBackground dos Estúdios (cinco manchas com os tons da capa, a capa
@@ -1687,7 +1729,15 @@
         var cc = document.createElement('canvas'); cc.width = cw; cc.height = ch;
         var c2 = cc.getContext('2d');
         var e = Math.max(cw / f.img.naturalWidth, ch / f.img.naturalHeight) * 1.1, iw = f.img.naturalWidth * e, ih = f.img.naturalHeight * e;
-        c2.filter = 'blur(' + 60 * S + 'px)'; c2.drawImage(f.img, (cw - iw) / 2, (ch - ih) / 2, iw, ih);
+        if (canvasDesfoca) { c2.filter = 'blur(' + 60 * S + 'px)'; c2.drawImage(f.img, (cw - iw) / 2, (ch - ih) / 2, iw, ih); }
+        else {
+          // Sem ctx.filter (Safari): reduzir a capa a poucos pixels e ampliar de volta dá o mesmo desfoque
+          var mini = document.createElement('canvas'); mini.width = 6; mini.height = Math.max(2, Math.round(6 * ch / cw));
+          var cm = mini.getContext('2d'); cm.imageSmoothingQuality = 'high';
+          cm.drawImage(f.img, (mini.width - iw * mini.width / cw) / 2, (mini.height - ih * mini.height / ch) / 2, iw * mini.width / cw, ih * mini.height / ch);
+          c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high';
+          c2.drawImage(mini, 0, 0, cw, ch);
+        }
         f.capaTela = cc;
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -1734,6 +1784,7 @@
   // (lidos do próprio arquivo, no celular); cada um tem enviar e cancelar, e o cabeçalho tem enviar todos e cancelar
   // todos. A barra de progresso só aparece ao mandar enviar. Envia um por vez -----
   var itens = [];
+  var timerEsvaziar = 0;
   var enviando = null;
   var escuroMq2 = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
   function botaoMini(classe, nomeIcone, rotulo, acao) {
@@ -1776,7 +1827,13 @@
     el('enviar-todos').disabled = !itens.some(function (i) { return i.status === 'pronto' || i.status === 'erro'; });
     var tela = el('tela-enviar');
     var com = itens.length > 0;
-    if (tela.classList.contains('com-envios') !== com) { tela.classList.toggle('com-envios', com); requestAnimationFrame(luz.acordar); }
+    clearTimeout(timerEsvaziar);
+    if (com && !tela.classList.contains('com-envios')) { tela.classList.add('com-envios'); requestAnimationFrame(luz.acordar); }
+    // Saiu o último: primeiro o card encolhe até sumir; só depois a luz volta a ocupar a área toda
+    else if (!com && tela.classList.contains('com-envios')) timerEsvaziar = setTimeout(function () {
+      if (itens.length) return;
+      tela.classList.remove('com-envios'); requestAnimationFrame(luz.acordar);
+    }, 260);
   }
   function tirar(item) {
     if (item.xhr) { try { item.xhr.abort(); } catch (e) {} }
