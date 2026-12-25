@@ -13,6 +13,13 @@ import { AmbientBackground } from './AmbientBackground';
 type Notes = Record<SupportedLanguage, string[]>;
 
 const RELEASE_NOTES: Record<string, Notes> = {
+  '1.0.43': {
+    pt: ['Explorar: abrir e fechar um item agora usa a mesma animação a partir da capa que o Início e a Biblioteca, no celular e no computador'],
+    en: ['Explore: opening and closing an item now uses the same cover-origin animation as Home and Library, on phones and computers'],
+    es: ['Explorar: abrir y cerrar un elemento ahora usa la misma animación desde la portada que Inicio y Biblioteca, en el móvil y en el ordenador'],
+    ru: ['Обзор: открытие и закрытие элемента теперь используют ту же анимацию от обложки, что на Главной и в Библиотеке, на телефоне и компьютере'],
+    ar: ['استكشاف: فتح وإغلاق عنصر يستخدم الآن نفس الحركة انطلاقًا من الغلاف كما في الرئيسية والمكتبة، على الهاتف والحاسوب'],
+  },
   '1.0.42': {
     pt: ['Celular pelo Wi-Fi: a luz de Enviar para o PC tem quinas arredondadas e uma mancha branca no tema claro (preta no escuro) no meio das cores'],
     en: ['Phone over Wi-Fi: the Send to PC light has rounded corners and a white patch in light mode (black in dark mode) in the middle of the colors'],

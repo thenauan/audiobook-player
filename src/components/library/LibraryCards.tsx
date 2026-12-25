@@ -1400,6 +1400,7 @@ export function OnlineSuggestionCard({ item }: { item: OnlineItem }) {
 
   const [contextRect, setContextRect] = React.useState<DOMRect | null>(null);
   const contextElRef = React.useRef<HTMLElement | null>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
   React.useEffect(() => { if (!showOptions) setContextRect(null); }, [showOptions]);
   const openContextMenu = (el: HTMLElement) => {
     window.dispatchEvent(new Event('close-all-popups'));
@@ -1409,7 +1410,11 @@ export function OnlineSuggestionCard({ item }: { item: OnlineItem }) {
     setShowOptions(true);
   };
   const longPress = useLongPress(openContextMenu);
-  const open = () => { handleClose(); openOnlineItem(item); };
+  const open = () => {
+    handleClose();
+    emitZoomOrigin(coverRef.current, cover, 24, `online-${item.id}`);
+    openOnlineItem(item);
+  };
 
   // Selo: baixar (gratuito), online (ebook gratuito) ou à venda (com o preço)
   const badgeLabel = store ? (item.price || t('online_badge_store')) : downloadable ? t('online_badge_download') : t('online_badge_online');
@@ -1519,6 +1524,8 @@ export function OnlineSuggestionCard({ item }: { item: OnlineItem }) {
       }}
     >
       <div
+        ref={coverRef}
+        data-zoom-key={`online-${item.id}`}
         className="relative aspect-[1/1.6] w-full rounded-3xl overflow-hidden mb-2 cursor-pointer shadow-md group-hover/bookcard:shadow-xl transition-shadow"
         onClick={() => (showOptions ? handleClose() : open())}
       >

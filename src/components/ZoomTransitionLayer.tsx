@@ -65,7 +65,7 @@ function getScreenRect(): ZoomRect | null {
 const LANDSCAPE_PHONE_QUERY = '(orientation: landscape) and (max-height: 600px)';
 function canUseHero(key?: string) {
   if (!key || !isMobileViewport()) return false;
-  if (!key.startsWith('book-') && !key.startsWith('author-')) return false;
+  if (!key.startsWith('book-') && !key.startsWith('author-') && !key.startsWith('online-')) return false;
   return !(window.matchMedia && window.matchMedia(LANDSCAPE_PHONE_QUERY).matches);
 }
 function getHeroRect(key: string): ZoomRect {
@@ -243,7 +243,8 @@ export default function ZoomTransitionLayer({
       let settledPromise: Promise<unknown> | null = null;
 
       const measure = (): ZoomRect | null => {
-        const els = Array.from(document.querySelectorAll<HTMLElement>(`[data-zoom-key="${key}"]`));
+        const safeKey = key.replace(/["\\]/g, '\\$&');
+        const els = Array.from(document.querySelectorAll<HTMLElement>(`[data-zoom-key="${safeKey}"]`));
         if (els.length === 0) return null;
         // A capa no card só aparece quando a animação de voltar terminar de encaixar nela
         if (!cardsRevealedRef.current) els.forEach(el => {

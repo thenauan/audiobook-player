@@ -233,7 +233,7 @@ export function OnlineItemScreen() {
     <motion.div key={`online-${item.id}`} variants={transicaoConteudo} initial="escondido" animate="visivel" exit="saindo" className="flex flex-col gap-8 mt-4 relative w-full">
       {/* Celular: capa de ponta a ponta no topo, dissolvendo na tela com desfoque (como na página do audiobook) */}
       <div className="md:hidden relative mobile-bleed -mt-[calc(var(--app-header-top)+76px)]">
-        <div className="relative w-full" style={{ height: 'min(150vw, 74dvh)' }}>
+        <div data-zoom-hero="true" className="relative w-full" style={{ height: 'min(150vw, 74dvh)' }}>
           <div className="absolute inset-x-0 top-0 -z-10 overflow-hidden pointer-events-none" style={{ height: 'calc(100% + 140px)' }}>
             <img src={cover} onError={() => setCoverFailed(true)} alt={item.title} className="absolute inset-0 w-full h-full object-cover" style={{ WebkitMaskImage: FADE_MAIN, maskImage: FADE_MAIN }} />
             <img src={cover} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover blur-xl scale-110" style={{ WebkitMaskImage: FADE_TOP, maskImage: FADE_TOP }} />

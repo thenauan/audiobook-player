@@ -2794,6 +2794,7 @@ export default function App() {
     const prev = historyStack[historyStack.length - 1];
     const key = activeScreen.id === 'book-detail'
       ? `book-${(activeScreen.data || selectedBook)?.id}`
+      : activeScreen.id === 'online-item' && activeScreen.data?.id ? `online-${activeScreen.data.id}`
       : activeScreen.id === 'author-detail' ? `author-${activeScreen.data?.id}`
       : activeScreen.id.startsWith('library-colecao-') ? `collection-${activeScreen.id.replace('library-colecao-', '')}`
       : null;
